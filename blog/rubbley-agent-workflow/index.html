@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porting the Factory · Brendon Roberto</title>
+<meta name="description" content="Fiber's agent workflow only proves itself if it works somewhere else. Bringing it to Rubbley: what moved over as is, the multiplayer gate that became a feel gate, and why settling the word Chapter came first.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Brendon Roberto">
+<meta property="og:title" content="Porting the Factory">
+<meta property="og:description" content="Fiber&#x27;s agent workflow only proves itself if it works somewhere else. Bringing it to Rubbley: what moved over as is, the multiplayer gate that became a feel gate, and why settling the word Chapter came first.">
+<meta property="og:url" content="https://brendonroberto.com/blog/rubbley-agent-workflow/">
+<meta property="og:image" content="https://brendonroberto.com/img/og/rubbley-agent-workflow.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brendonroberto.com/blog/rubbley-agent-workflow/">
+<link rel="alternate" type="application/rss+xml" title="Brendon Roberto’s blog" href="/blog/feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="preload" href="/fonts/gentium-book-basic/gentium-book-basic-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/open-sans/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/normalize.css">
+<link rel="stylesheet" href="/css/post.css">
+<style>
+/* Layout Rules */
+.post blockquote { margin: 1.25em 0; padding: 0.8em 1.1em; }
+
+/* Appearance Rules */
+.post blockquote { background: var(--panel); border-left: 3px solid var(--accent); }
+</style>
+</head>
+<body>
+<header class="post-masthead">
+	<nav><a href="/">Brendon Roberto</a> / <a href="/blog/">Blog</a></nav>
+	<h1>Porting the factory</h1>
+	<p class="byline"><time datetime="2026-12-01">December 1, 2026</time></p>
+</header>
+
+<main class="post">
+	<p class="lede"><a href="/blog/fiber-agents/">Fiber’s software factory</a> turns loose ideas into plans, and plans into pull requests that agents write overnight. A process like that can quietly depend on everything around it: Fiber’s repos, Fiber’s test runner, Fiber’s priorities. The way to find out is to move it. This week the first real piece of it moved to Rubbley.</p>
+
+	<h2>Planning the port with the process itself</h2>
+	<p>The port is a wayfinder map like any other feature: a GitHub issue with a destination and a set of question tickets. Two of those tickets have already settled the shape of it.</p>
+	<p><b>Can the cloud agents even build Rubbley?</b> Mostly. Installing Godot, importing the project, the lint checks and the unit tests all run in a cloud session the same way Fiber’s do. Rubbley’s input tests need a display, so they stay on CI for now.</p>
+	<p><b>What comes over, what changes, what stays behind?</b> The pipeline docs, the four routine prompts, the skills that chart and hand off maps, and the triage, merge and metrics workflows come over, adapted. A handful of older Fiber-only skills stay behind. Fiber spreads its work over several repos, with a separate one for ideas and a project board, but Rubbley keeps everything in one repo and uses milestones instead of a board.</p>
+	<p>Every ported file opens with a header naming the Fiber file and commit it came from. Keeping the two copies in sync is a separate problem, tracked in <a href="/blog/agent-factory/">agent-factory</a>: the goal is one shared setup that both games use.</p>
+
+	<h2>Hand-off, ported</h2>
+	<p>The first skill across is <code>/wayfinder-handoff</code>, the step that turns a finished map into an implementation plan merged to <code>main</code> and one agent-ready issue per phase. It’s the strictest part of the process, because it decides what an agent is allowed to build without asking. Most of it came over unchanged, with two changes.</p>
+
+	<h3>The multiplayer gate becomes a feel gate</h3>
+	<p>Fiber is co-op first, so its hand-off refuses any gameplay plan that doesn’t say how other players see each change. Rubbley is single-player, so that gate means nothing there. But the reason for the gate carries over: there’s one thing about each game that an agent is most likely to get wrong and least likely to notice. For Fiber that’s multiplayer. For Rubbley it’s <b>feel</b>. Rubbley is a game about <a href="/blog/rubbley-physics/">pulling yourself around with gravity</a>, and a plan can be correct in every test and still feel wrong to play.</p>
+	<p>So the gate now reads:</p>
+	<blockquote><p>A gameplay plan cites the GDD section(s) it implements, by heading, and says how its feel is checked against the prototype. If the cited section is silent on the behaviour, or is an open or sketch section, that’s an unresolved design decision. File a grilling ticket and stop. Design answers come from the maintainer, never from the plan’s author.</p></blockquote>
+	<p>Every gameplay plan now has a <b>Feel</b> section where Fiber’s have a Multiplayer one. It names the prototype behaviour it matches, which tuning file holds each number so there are no magic numbers in code, which tests pin those numbers, and what I should try by hand when it lands. And when PR triage comes over, agent PRs that touch tuning, physics, input or the camera will always count as high-risk, so a person plays them before they merge.</p>
+
+	<h3>Checking the design doc is current</h3>
+	<p>Rubbley’s game design document lives in a Google Doc, and the repo keeps an exported snapshot for agents to read. A plan that cites a stale snapshot is worse than one that cites nothing, so the hand-off now starts by asking whether the doc has changed since the last export, and re-exports it first if it has.</p>
+
+	<h2>Settling the words first</h2>
+	<p>The same week, Rubbley settled a design question that had been blocking several others: are levels separate stages picked from a map, one open world, or something in between? The answer is large, explorable <b>Stages</b> picked from a branching <b>Chapter map</b>, with secret exits and in-stage challenges that open alternate paths, in the spirit of Star Fox and Super Mario World. Each Chapter tracks a completion percentage, but you only need to beat its final Stage to move on.</p>
+	<p>The words went into the glossary before any code: <b>Stage</b>, never “level” (a <code>Level</code> scene is just how a Stage is built), <b>Chapter</b>, never “world” or “area”, and <b>Chapter map</b>, never “world map” or “level select”. Agents read the glossary, and they take terms literally. If an issue says “world” and the code says “chapter”, an agent will happily build a second thing. So the glossary, the design doc and six issues that used the old words were all updated together.</p>
+
+	<h2>What’s left</h2>
+	<p>The map is still open. The routine that picks up issues, daily wayfinding, PR triage with auto-merge, the fix-up agent and the weekly metrics each come over as their own piece. The first map waiting on all this is Rubbley’s death and checkpoint system, which is ready to be worked on but can’t be handed to an agent until the hand-off exists in full.</p>
+</main>
+
+<p class="post-footer"><a href="/blog/">← More posts</a></p>
+<script src="/js/lightbox.js"></script>
+</body>
+</html>

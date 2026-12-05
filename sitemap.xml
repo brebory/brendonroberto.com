@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://brendonroberto.com/</loc><lastmod>2026-11-18</lastmod></url>
-  <url><loc>https://brendonroberto.com/blog/</loc><lastmod>2026-11-18</lastmod></url>
+  <url><loc>https://brendonroberto.com/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://brendonroberto.com/blog/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://brendonroberto.com/blog/agent-factory/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://brendonroberto.com/blog/fiber-wheel/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://brendonroberto.com/blog/rubbley-saves/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://brendonroberto.com/blog/fiber-tests-that-lied/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://brendonroberto.com/blog/ansible/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://brendonroberto.com/blog/rubbley-agent-workflow/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://brendonroberto.com/blog/fiber-agent-quality/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://brendonroberto.com/blog/fiber-actions-budget/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://brendonroberto.com/blog/sketchbook/</loc><lastmod>2026-11-18</lastmod></url>
   <url><loc>https://brendonroberto.com/blog/fourier/</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://brendonroberto.com/blog/fiber-fringe/</loc><lastmod>2026-11-12</lastmod></url>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saves That Merge Themselves · Brendon Roberto</title>
+<meta name="description" content="Rubbley never asks you to choose between your local save and your cloud save. How its save format is designed so any two saves merge cleanly, and the small details that keep Steam, Epic, Apple and Google Play cloud saves safe.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Brendon Roberto">
+<meta property="og:title" content="Saves That Merge Themselves">
+<meta property="og:description" content="Rubbley never asks you to choose between your local save and your cloud save. How its save format is designed so any two saves merge cleanly, and the small details that keep Steam, Epic, Apple and Google Play cloud saves safe.">
+<meta property="og:url" content="https://brendonroberto.com/blog/rubbley-saves/">
+<meta property="og:image" content="https://brendonroberto.com/img/og/rubbley-saves.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brendonroberto.com/blog/rubbley-saves/">
+<link rel="alternate" type="application/rss+xml" title="Brendon Roberto’s blog" href="/blog/feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="preload" href="/fonts/gentium-book-basic/gentium-book-basic-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/open-sans/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/normalize.css">
+<link rel="stylesheet" href="/css/post.css">
+<style>
+/* Layout Rules */
+.post pre { margin: 1em 0 1.5em; padding: 1em; overflow-x: auto; }
+.post table { width: 100%; margin: 1em 0 1.5em; border-collapse: collapse; }
+.post th, .post td { padding: 0.4em 0.6em; text-align: left; vertical-align: top; }
+
+/* Typography Rules */
+.post pre { font-size: 0.9em; line-height: 1.5; }
+.post table { font-size: 0.95em; }
+.post th { font-weight: 700; }
+
+/* Appearance Rules */
+.post pre { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; }
+.post th, .post td { border-bottom: 1px solid var(--rule); }
+</style>
+</head>
+<body>
+<header class="post-masthead">
+	<nav><a href="/">Brendon Roberto</a> / <a href="/blog/">Blog</a></nav>
+	<h1>Saves that merge themselves</h1>
+	<p class="byline"><time datetime="2026-12-02">December 2, 2026</time></p>
+</header>
+
+<main class="post">
+	<p class="lede">You’ve probably seen the dialog: “Your local save and your cloud save are different. Which one do you want to keep?” Whichever you pick, you might lose something, and you usually can’t tell what. Rubbley, my <a href="/blog/rubbley-physics/">gravity game</a>, will never show it. This week its save system landed, and the trick is mostly in what the save is allowed to contain.</p>
+
+	<h2>Only save things that merge</h2>
+	<p>A save conflict is hard when two saves can disagree in ways nobody can settle. So Rubbley’s progress save holds only three kinds of thing, and each has an obvious answer when two copies disagree:</p>
+	<div class="tablewrap"><table>
+		<thead><tr><th>What’s saved</th><th>How two copies merge</th></tr></thead>
+		<tbody>
+			<tr><td>Stages you’ve completed</td><td>Union: done on either device means done</td></tr>
+			<tr><td>Stat Modifiers you own</td><td>Union, by id</td></tr>
+			<tr><td>Best score on each leaderboard</td><td>The higher of the two</td></tr>
+		</tbody>
+	</table></div>
+	<p>The merge is a plain function with no side effects, and it can’t lose progress:</p>
+<pre>merged.completed   = local.completed ∪ remote.completed
+merged.modifiers   = local.modifiers ∪ remote.modifiers
+merged.best[board] = max(local.best[board], remote.best[board])</pre>
+	<p>One detail matters a lot here. Rubbley saves <b>which modifiers you own</b>, never the stats they add up to. Ids merge cleanly with a union. A saved number like “Mass 1.4” can’t be merged: if one device says 1.4 and the other says 1.3, there’s no telling which upgrades produced each, so the game would have to guess. The game works out the final stats from the ids each time it loads, so the numbers can’t drift.</p>
+	<p>Settings are kept out of all this. Volume levels and reduced motion live in a separate file that never syncs. You might want the sound up on your desktop and down on your phone.</p>
+
+	<h2>Five stores, three kinds of cloud</h2>
+	<p>Rubbley is planned for Steam, Epic, the App Store, Google Play and itch.io, and they don’t agree on what a cloud save is. The game talks to all of them through one Platform Services layer, and each store reports which kind of cloud saves it has:</p>
+	<div class="tablewrap"><table>
+		<thead><tr><th>Store</th><th>Cloud saves</th></tr></thead>
+		<tbody>
+			<tr><td>Steam, Epic</td><td><b>File sync</b>: the launcher copies the save file when the game closes</td></tr>
+			<tr><td>App Store, Google Play</td><td><b>In code</b>: the game pushes and pulls the save itself</td></tr>
+			<tr><td>itch.io, web</td><td>None</td></tr>
+		</tbody>
+	</table></div>
+
+	<h3>File sync: never leave a half-written file</h3>
+	<p>When a launcher syncs your save, it copies whatever file is on disk. If the game was halfway through writing it, the cloud gets half a save. So Rubbley never writes the save file in place. It writes a temporary file next to it, checks that the write succeeded, flushes and closes it, and only then renames it over the old one. A rename is atomic, so the file on disk is always either the whole old save or the whole new one.</p>
+
+	<h3>In code: pull first, then push, and not too often</h3>
+	<p>On the App Store and Google Play, the game does the syncing itself:</p>
+	<ul>
+		<li><b>At launch</b> it pulls the cloud save and merges it with the local one.</li>
+		<li><b>It won’t push until that pull has finished.</b> Otherwise a fresh install could upload its empty save over your real progress before it had even seen it.</li>
+		<li><b>Pushes are debounced.</b> Finishing a stage and buying a modifier in quick succession becomes one upload a moment later, not two.</li>
+		<li><b>Failed pushes retry</b> on the next reconnect, and the game flushes any pending push when it goes to the background or closes.</li>
+	</ul>
+	<p>Every save also carries a format version. An older copy of the game that finds a newer save in the cloud leaves it alone, rather than “fixing” it into a format it understands and losing whatever the newer version added.</p>
+
+	<h2>Unlocked, even offline</h2>
+	<p>Rubbley has a free tier and a one-time unlock for the full game. On mobile, “do you own the full game?” is a question for the store, and the store isn’t reachable on a plane. So the last answer the store gave is cached on the device. While the store can’t be reached, the cache answers. As soon as the store answers again, its answer replaces the cache. If that changes your tier in either direction, the game hears about it straight away.</p>
+
+	<h2>Tested without a store</h2>
+	<p>None of this needs a real store to test. Each store sits behind the same small interface, so the tests use a fake store that can be slow, offline or out of date on demand. They cover the merge, the debouncer, a push that waits for a pull still in flight, an offline push that retries later, a newer cloud save the game must not touch, and the full-game cache. The suite now runs 359 unit tests and 21 input tests. With this in place, the four real store backends can be built one at a time, each just filling in the same interface.</p>
+</main>
+
+<p class="post-footer"><a href="/blog/">← More posts</a></p>
+<script src="/js/lightbox.js"></script>
+</body>
+</html>

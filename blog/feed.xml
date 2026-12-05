@@ -6,7 +6,63 @@
     <atom:link href="https://brendonroberto.com/blog/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Game development deep dives, Fiber dev logs, art and experiments.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 18 Nov 2026 12:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 03 Dec 2026 12:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Terraform for agents</title>
+      <link>https://brendonroberto.com/blog/agent-factory/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/agent-factory/</guid>
+      <pubDate>Thu, 03 Dec 2026 12:00:00 +0000</pubDate>
+      <description>agent-factory, a small tool that declares scheduled coding agents as YAML in the repo, and its first week wired to a real service: auth surprises and a token cap that couldn’t fire.</description>
+    </item>
+    <item>
+      <title>The Wheel</title>
+      <link>https://brendonroberto.com/blog/fiber-wheel/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/fiber-wheel/</guid>
+      <pubDate>Thu, 03 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Fiber’s crafting moves out of the inventory and onto a table in town, worked by the Weaving Three. The spec, and the menu changes that cleared the way.</description>
+    </item>
+    <item>
+      <title>Saves that merge themselves</title>
+      <link>https://brendonroberto.com/blog/rubbley-saves/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/rubbley-saves/</guid>
+      <pubDate>Wed, 02 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Why Rubbley never asks you to pick between your local and cloud saves, and the details that keep five stores’ cloud saves safe.</description>
+    </item>
+    <item>
+      <title>Tests that lied</title>
+      <link>https://brendonroberto.com/blog/fiber-tests-that-lied/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/fiber-tests-that-lied/</guid>
+      <pubDate>Wed, 02 Dec 2026 12:00:00 +0000</pubDate>
+      <description>One debugger flag turned a crashing test batch into a green check. What else was hiding behind it, and two playtests that failed for reasons that had nothing to do with the game.</description>
+    </item>
+    <item>
+      <title>Introducing Ansible</title>
+      <link>https://brendonroberto.com/blog/ansible/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/ansible/</guid>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 +0000</pubDate>
+      <description>A neon spaghetti western with PlayStation-era battles: the pitch, the Godot, Rust and Nakama stack, and how battles stay fair when a phone loses signal.</description>
+    </item>
+    <item>
+      <title>Porting the factory</title>
+      <link>https://brendonroberto.com/blog/rubbley-agent-workflow/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/rubbley-agent-workflow/</guid>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Bringing Fiber’s agent workflow to Rubbley: the multiplayer gate that became a feel gate, and why the word Chapter came first.</description>
+    </item>
+    <item>
+      <title>Grading the agents</title>
+      <link>https://brendonroberto.com/blog/fiber-agent-quality/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/fiber-agent-quality/</guid>
+      <pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate>
+      <description>Recording every human fix to agent work, tying it to the prompt that wrote it, and scoring it all in a weekly report.</description>
+    </item>
+    <item>
+      <title>Two thousand minutes</title>
+      <link>https://brendonroberto.com/blog/fiber-actions-budget/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/fiber-actions-budget/</guid>
+      <pubDate>Sat, 28 Nov 2026 12:00:00 +0000</pubDate>
+      <description>Fiber’s agents were about to run out of GitHub Actions minutes. Where they went, an estimate that was ten times too high, and the real bottleneck.</description>
+    </item>
     <item>
       <title>Sketchbook</title>
       <link>https://brendonroberto.com/blog/sketchbook/</link>
