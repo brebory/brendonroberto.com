@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Wheel · Brendon Roberto</title>
+<meta name="description" content="Crafting in Fiber is moving out of the inventory menu and onto a table in town, worked by the Weaving Three. The spec for the Wheel, and the menu changes that cleared the way for it this week.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Brendon Roberto">
+<meta property="og:title" content="The Wheel">
+<meta property="og:description" content="Crafting in Fiber is moving out of the inventory menu and onto a table in town, worked by the Weaving Three. The spec for the Wheel, and the menu changes that cleared the way for it this week.">
+<meta property="og:url" content="https://brendonroberto.com/blog/fiber-wheel/">
+<meta property="og:image" content="https://brendonroberto.com/img/og/fiber-wheel.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brendonroberto.com/blog/fiber-wheel/">
+<link rel="alternate" type="application/rss+xml" title="Brendon Roberto’s blog" href="/blog/feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="preload" href="/fonts/gentium-book-basic/gentium-book-basic-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/open-sans/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/normalize.css">
+<link rel="stylesheet" href="/css/post.css">
+<style>
+/* Layout Rules */
+.post table { width: 100%; margin: 1em 0 1.5em; border-collapse: collapse; }
+.post th, .post td { padding: 0.4em 0.6em; text-align: left; vertical-align: top; }
+
+/* Typography Rules */
+.post table { font-size: 0.95em; }
+.post th { font-weight: 700; }
+
+/* Appearance Rules */
+.post th, .post td { border-bottom: 1px solid var(--rule); }
+</style>
+</head>
+<body>
+<header class="post-masthead">
+	<nav><a href="/">Brendon Roberto</a> / <a href="/blog/">Blog</a></nav>
+	<h1>The Wheel</h1>
+	<p class="byline"><time datetime="2026-12-03">December 3, 2026</time></p>
+</header>
+
+<main class="post">
+	<p class="lede">Until this week, you crafted in <a href="/blog/fiber/">Fiber</a> by right-clicking an item in your inventory and picking Manage. It worked, but in a game about thread and the people who work it, crafting was just a menu option. So crafting is moving to a place: a table in every guild town called the <b>Wheel</b>, worked by three crafters called the Weaving Three.</p>
+
+	<h2>A table, three tools, three crafters</h2>
+	<p>The Wheel is a spinning wheel, a table in front of it, and the Three standing behind the table. You walk up and press <b>E</b> to weave. The first time, the Three introduce themselves. After that you get a short menu: open the table, ask what they can do, chat, or leave. Closing the table brings you back to that menu, the way you’d step back from a conversation, and you leave from there.</p>
+	<p>The table view looks down at the table, with three tools on it. Each tool belongs to one of the Three, and each covers a family of crafting operations:</p>
+	<div class="tablewrap"><table>
+		<thead><tr><th>Tool</th><th>Crafter</th><th>What they do</th></tr></thead>
+		<tbody>
+			<tr><td>Drop spindle</td><td>The Spinner</td><td>Craft a new affix from a pattern, or slot a thread into an item</td></tr>
+			<tr><td>Measuring tape</td><td>The Measurer</td><td>Reroll an affix, upgrade its grade, or add a crafted slot</td></tr>
+			<tr><td>Scissors</td><td>The Cutter</td><td>Salvage an item for materials, unslot a thread, or copy one</td></tr>
+		</tbody>
+	</table></div>
+	<p>You set one item on the table and then work on it with any of the eight operations, in any order, as often as you like. The Three never appear as portraits in the menu, just as hands beside their own tools, and the order of the tools on the table matches where they stand behind it in town. Position is how you learn to tell them apart.</p>
+
+	<h2>How it plays</h2>
+	<p>The spec came out of a <a href="/blog/fiber-agents/">wayfinder map</a> with a throwaway prototype and a run of design tickets. Some of the rules it settled:</p>
+	<ul>
+		<li><b>No confirm dialogs.</b> Every operation’s panel follows the same steps: choose, see the cost, see a preview, act. The panel <em>is</em> the confirmation, and one press commits. Salvage is the one operation that destroys an item, so instead of an “are you sure?” it makes you pick which thread to keep, with nothing picked by default.</li>
+		<li><b>Show what can happen, not the odds.</b> A preview shows the range a reroll can land in, never a percentage. Where an operation’s result is certain, the preview shows exactly what you’ll get.</li>
+		<li><b>Results happen in place.</b> The changed line on the item updates before your eyes, and the panel stays open with your choices kept, so doing it again is one press.</li>
+		<li><b>Say why, in one place.</b> If an operation can’t apply to the item, its spot on the table is greyed with the reason. Being short on materials doesn’t grey it out. The panel opens and tells you what you’re missing, so you can see what you’re saving up for.</li>
+		<li><b>Two places for focus.</b> On a controller, focus moves between just two areas, your bag and the table, and Back steps out one level at a time: put down what you’re holding, close the panel, then close the table.</li>
+	</ul>
+	<p>The middle of the table is left empty for now. Corruption, Fiber’s deliberate gamble with an item, will go there, and it gets a design pass of its own.</p>
+
+	<h2>Crafting with friends around</h2>
+	<p>Fiber is co-op, so the spec has to say what everyone else sees. The game server decides every crafting result, so nobody can fake one. The table view itself is yours alone. Your friends see your character standing at the table, the tools reacting when you use them, and the Three remarking on your results. The Three only speak up for others on results, like an upgrade to Legendary or a salvage. Their grumbles when you’re short on materials stay between you and them. And there’s no queue: any number of players can use the Wheel at once, each at their own table.</p>
+
+	<h2>Clearing the way</h2>
+	<p>The Wheel isn’t built yet. What landed this week was the groundwork: making the inventory just an inventory.</p>
+	<p>First, <b>Character became its own screen.</b> It used to be a tab inside the inventory. Now the menu has three full screens, Inventory, Character and Map, and <b>Q</b>/<b>E</b> or the shoulder buttons page between them. <b>C</b> opens Character directly. Character is now the only place to manage emblems, <a href="/blog/fiber-emblems/">the skills you sew</a>, and it has its own keyboard and controller cursor over every stat and emblem card. Chat had been on C, so it moved to <b>T</b>.</p>
+	<figure>
+		<a href="img/character-screen.webp"><img src="img/character-screen.webp" width="1152" height="648" loading="lazy" alt="Fiber's Character screen: the player's portrait, HP, SP and MP bars, five stat circles and an Offense breakdown on the left, and three skill slots on the right, the first holding Arcane Bolt"></a>
+		<figcaption>The new Character screen, captured by a playtest right after equipping an emblem</figcaption>
+	</figure>
+	<p>Then <b>crafting left the inventory.</b> An item’s menu is now just Equip and Drop. The crafting code underneath is untouched and waiting for the Wheel to use it.</p>
+	<figure>
+		<a href="img/item-menu.webp"><img src="img/item-menu.webp" width="1152" height="648" loading="lazy" alt="Fiber's Inventory screen with a material wallet across the top, an item grid with a Light Sword's card open, a small menu offering only Equip and Drop, and empty equipment slots on the right"></a>
+		<figcaption>Right-clicking an item: Equip or Drop, and no more Manage</figcaption>
+	</figure>
+	<p>The change also fixed a playtest. The crafting playtest clicked fixed screen positions to embroider and unstitch an emblem, and when the menus moved, those positions had quietly drifted. The playtest had been passing without ever actually embroidering anything. Moving it to keyboard input along with this change fixed it, and it now really does sew an emblem, unstitch it and equip it, with screenshots of each step.</p>
+	<p>Next is the Wheel itself, starting with walking up to the table and the hand-off from the Three’s greeting into the table view.</p>
+</main>
+
+<p class="post-footer"><a href="/blog/">← More posts</a></p>
+<script src="/js/lightbox.js"></script>
+</body>
+</html>
