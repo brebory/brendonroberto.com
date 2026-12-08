@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://brendonroberto.com/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://brendonroberto.com/blog/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://brendonroberto.com/</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://brendonroberto.com/blog/</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://brendonroberto.com/blog/ansible-signal-mystic/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://brendonroberto.com/blog/agent-factory/</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://brendonroberto.com/blog/fiber-wheel/</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://brendonroberto.com/blog/rubbley-saves/</loc><lastmod>2026-12-02</lastmod></url>
