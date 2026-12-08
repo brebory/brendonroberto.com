@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terraform for Agents · Brendon Roberto</title>
+<meta name="description" content="agent-factory is a small Go CLI that declares scheduled coding agents as YAML in the repo, with validate, plan and apply. What it does, and a first week of wiring it up for real: auth surprises, a token cap that couldn't fire, and the tools I built to debug it.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Brendon Roberto">
+<meta property="og:title" content="Terraform for Agents">
+<meta property="og:description" content="agent-factory is a small Go CLI that declares scheduled coding agents as YAML in the repo, with validate, plan and apply. What it does, and a first week of wiring it up for real: auth surprises, a token cap that couldn&#x27;t fire, and the tools I built to debug it.">
+<meta property="og:url" content="https://brendonroberto.com/blog/agent-factory/">
+<meta property="og:image" content="https://brendonroberto.com/img/og/agent-factory.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brendonroberto.com/blog/agent-factory/">
+<link rel="alternate" type="application/rss+xml" title="Brendon Roberto’s blog" href="/blog/feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="preload" href="/fonts/gentium-book-basic/gentium-book-basic-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/open-sans/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/normalize.css">
+<link rel="stylesheet" href="/css/post.css">
+<style>
+/* Layout Rules */
+.post pre { margin: 1em 0 1.5em; padding: 1em; overflow-x: auto; }
+
+/* Typography Rules */
+.post pre { font-size: 0.85em; line-height: 1.5; }
+
+/* Appearance Rules */
+.post pre { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; }
+</style>
+</head>
+<body>
+<header class="post-masthead">
+	<nav><a href="/">Brendon Roberto</a> / <a href="/blog/">Blog</a></nav>
+	<h1>Terraform for agents</h1>
+	<p class="byline"><time datetime="2026-12-03">December 3, 2026</time></p>
+</header>
+
+<main class="post">
+	<p class="lede"><a href="/blog/fiber-agents/">Fiber’s software factory</a> works, but all of its scheduling lives in one project’s settings. I wanted the same setup in other repos without clicking through a dashboard for each one, and without the settings quietly drifting apart. So I wrote <a href="https://github.com/snackpackgames/agent-factory">agent-factory</a>: a small Go command-line tool that treats scheduled coding agents the way Terraform treats servers. This is what it does, and how its first real week went.</p>
+
+	<h2>The idea</h2>
+	<p>Each repo gets an <code>.agent-factory/</code> folder with three kinds of YAML file:</p>
+	<ul>
+		<li><b><code>factory.yaml</code></b>: the project, the provider, defaults, and the names of the credentials it uses.</li>
+		<li><b><code>environments/</code></b>: the sandbox an agent runs in, which repos are cloned into it, and which domains it may reach.</li>
+		<li><b><code>automations/</code></b>: one file per scheduled agent, with its schedule, model, budget and prompt.</li>
+	</ul>
+	<p>Then it’s the familiar loop. <code>validate</code> checks the files offline. <code>plan</code> shows what would change on the live service. <code>apply</code> makes it so. A reusable GitHub Action posts the plan as a comment on any PR that touches <code>.agent-factory/</code> and applies it on merge, so changing an agent goes through review like any other code.</p>
+	<p>Here’s a trimmed version of the nightly implementing agent for <a href="/blog/ansible/">Ansible</a>, the first repo to use it:</p>
+<pre>apiVersion: agent-factory/v1
+kind: Automation
+metadata:
+  name: implement
+  description: Implement the oldest unblocked ready-for-agent issue and open a PR
+enabled: true
+schedule: "0 2 * * *"
+environment: default
+runtime:
+  model: gemini-3.5-flash-lite
+  max_total_tokens: 400000
+  max_cumulative_tokens: 2500000
+  execution_timeout_seconds: 1800
+prompt:
+  template: home://prompts/implement-routine.template.md
+  vars:
+    PROJECT_NAME: Ansible
+    TEST_CMD: bash scripts/test.sh</pre>
+	<p>A few rules shape the design:</p>
+	<ul>
+		<li><b>No state file.</b> Live agents are matched to YAML by name (<code>ansible/implement</code>), so there’s nothing like Terraform’s state file to lose or corrupt.</li>
+		<li><b>No secrets in Git or in the sandbox.</b> The YAML only names a credential. The secret is stored once with the provider and added to requests at the sandbox’s network proxy, so the agent never sees it.</li>
+		<li><b>Budgets are required.</b> <code>validate</code> fails if an automation is missing a token budget, a timeout or a limit on consecutive failures. An agent with no ceiling doesn’t get scheduled.</li>
+		<li><b>Shared prompts.</b> Prompts can be templates from a shared repo, filled in with variables, so the “implement an issue” routine is written once and reused.</li>
+	</ul>
+
+	<h2>The first week</h2>
+	<p>The first version went up on November 24. Wiring it to a real service, Google’s Gemini API with its preview agent sandboxes, took most of the next week, and nearly every fix came from a live run failing in a way I hadn’t predicted.</p>
+
+	<h3>The scheduler I didn’t end up using</h3>
+	<p>The first version created scheduled triggers on the provider. The first <code>apply</code> hit a 600-second limit on run length that I hadn’t known about, so I capped timeouts in <code>validate</code> to match. Then the triggers themselves failed inside the provider with an authentication error I couldn’t fix from my side. So I moved the schedule to GitHub Actions <code>cron</code>, which calls a new <code>exec</code> command. <code>exec</code> starts the agent as a background job and polls until it finishes. As a bonus, that path allows runs of up to an hour instead of ten minutes.</p>
+
+	<h3>GitHub wants two kinds of auth</h3>
+	<p>The first run under the new scheduler failed while cloning the repo. GitHub’s API takes a <code>Bearer</code> token, but its Git endpoint rejects one with a 401, even for a public repo. Git over HTTPS wants Basic auth instead. agent-factory gained flags for a credential’s header prefix, and Ansible now has two credentials: one for <code>api.github.com</code> and one for <code>github.com</code>.</p>
+
+	<h3>Tools to see what’s going on</h3>
+	<p>A scheduled agent that fails at 2 AM in a remote sandbox is hard to debug, so I added two commands and exposed both as buttons on the GitHub workflow:</p>
+	<ul>
+		<li><b><code>doctor</code></b> checks credentials, triggers and the sandbox live. Its last probe clones the repo through the proxy with the real credentials, which is exactly the check that would have caught the auth problem above.</li>
+		<li><b><code>inspect</code></b> shows the steps, output and token use of any run. <code>exec</code> also prints a heartbeat while it waits, and dumps the last steps if it has to cancel a run.</li>
+	</ul>
+
+	<h3>The token cap that couldn’t fire</h3>
+	<p>Agents that run builds and tests read a lot of output, and each turn re-reads the conversation so far. To keep costs predictable, I added two things. A <b>warm sandbox</b> is reused between runs instead of rebuilt, so the Rust and Go toolchains and build caches don’t have to be installed and compiled every night. And a <b>cumulative token cap</b> is checked every time <code>exec</code> polls, so a runaway loop gets cancelled.</p>
+	<p>The first implement run with the cap in place opened a good pull request. It also used <b>7.5 million tokens</b> against a cap of 2.5 million, and the job failed. The cap never had a chance: while a run is in progress, the API reports its usage as <code>null</code>. The numbers only appear once the run is over, so the first time <code>exec</code> could see the total, there was nothing left to cancel. It tried anyway and exited with an error, which marked a successful run as failed. The fix was to accept what the API can actually tell me: a cap that’s exceeded after the run finishes now logs a warning instead of failing the job. Until the API reports usage during a run, the cumulative cap works as a report, and the per-run limits do the actual limiting.</p>
+	<p>The next night’s scheduled run reused the same warm sandbox, took 23 minutes, used <b>1.77 million tokens</b> (1.63 million of them cached), and opened the next PR. It was a different issue, so the two runs aren’t directly comparable.</p>
+
+	<h2>An agent wrote that PR, and the shell ate its backticks</h2>
+	<p>The pull request from that expensive first run is worth a closer look. It hardened the boundary between Ansible’s Rust simulation and its server, and the code was fine. But the PR description is full of empty parentheses where code names should be. The agent wrote the description into a shell command, and the shell treated everything in backticks as commands to run. The run log shows the agent spotting the shell’s warnings, correctly tracing them to unescaped backticks in the PR body, calling them resolved, and moving on, while the PR went up with the holes still in it. The code passed every check, and nobody noticed the description until a person actually read it.</p>
+
+	<h2>What’s next</h2>
+	<p>Fiber is piloting <a href="/blog/fiber-agent-quality/">a scorecard for agent output</a>: every human fix to agent work, tied to the prompt that produced it. If it earns its keep, it moves into agent-factory so every repo gets it. After that, I want agent PRs to state what “done” means up front and prove it with checks they can’t edit. I also want agent-factory to drive Claude Code’s scheduled tasks and not just Google’s agents, which means finding a way to handle auth that doesn’t depend on any one harness or agent.</p>
+</main>
+
+<p class="post-footer"><a href="/blog/">← More posts</a></p>
+<script src="/js/lightbox.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tests That Lied · Brendon Roberto</title>
+<meta name="description" content="Fiber's CI passed a batch of tests that never ran. How one debugger flag turned a script error into a green check, what else was hiding behind it, and two playtests that had been failing for reasons that had nothing to do with the game.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Brendon Roberto">
+<meta property="og:title" content="Tests That Lied">
+<meta property="og:description" content="Fiber&#x27;s CI passed a batch of tests that never ran. How one debugger flag turned a script error into a green check, what else was hiding behind it, and two playtests that had been failing for reasons that had nothing to do with the game.">
+<meta property="og:url" content="https://brendonroberto.com/blog/fiber-tests-that-lied/">
+<meta property="og:image" content="https://brendonroberto.com/img/og/fiber-tests-that-lied.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brendonroberto.com/blog/fiber-tests-that-lied/">
+<link rel="alternate" type="application/rss+xml" title="Brendon Roberto’s blog" href="/blog/feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="preload" href="/fonts/gentium-book-basic/gentium-book-basic-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/open-sans/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/normalize.css">
+<link rel="stylesheet" href="/css/post.css">
+</head>
+<body>
+<header class="post-masthead">
+	<nav><a href="/">Brendon Roberto</a> / <a href="/blog/">Blog</a></nav>
+	<h1>Tests that lied</h1>
+	<p class="byline"><time datetime="2026-12-02">December 2, 2026</time></p>
+</header>
+
+<main class="post">
+	<p class="lede">A pull request in Fiber went green with a failing test in it. And not a flaky one, either. The test failed an assertion, crashed, and took the rest of its batch down with it, and CI still reported success. When agents are writing most of the code, a green check is the main thing standing between a bug and <code>main</code>, so I chased this one down.</p>
+
+	<h2>One flag</h2>
+	<p>Fiber’s tests run in Godot with GUT, in several batches. CI launched Godot with <code>-d</code>, the debug flag. With <code>-d</code>, a runtime script error doesn’t fail the test. It stops at Godot’s <code>debug&gt;</code> prompt and waits for someone to type a command. On a CI runner there’s nobody there. The prompt reads end-of-input, Godot exits with code 0, and there’s no test summary and no results file. CI saw exit code 0 and counted the batch as passed. Every test after the error simply never ran.</p>
+	<p>The PR that exposed it added a codec for inventory entries. One of its new tests failed an assertion, then hit a null value and threw a script error. The batch exited 0, and the PR went green.</p>
+	<p>At one point this was sitting on a wayfinder map as a question ticket, “Can a GUT test that hits a runtime script error pass CI?” I didn’t see why that needed to be a ticket when we could just answer it, and the answer was yes.</p>
+
+	<h2>The fix</h2>
+	<ul>
+		<li><b>Drop <code>-d</code>.</b> Without it, GUT records a script error as a failed test, and the run carries on. A test file with one pass, one script error and one failed assertion now reports one passing and two failing, writes its results and exits 1. With <code>-d</code> it never finished at all.</li>
+		<li><b>Don’t trust the exit code alone.</b> A run now fails if its log has no totals block, or its results file is missing or empty, whatever code it exits with. A run that didn’t finish can’t pass.</li>
+	</ul>
+	<p>The rule I wrote into the PR was: if a batch fails after this change, it’s a test that was being skipped before, so fix the test, not the check. Two did. One looked up real emblems without loading them first, and only passed when an earlier file in its batch happened to have loaded them. The other round-tripped equipment through a save, and loading applies item effects, which needs a character’s stats to apply them to. Both were already broken, and CI had been hiding them.</p>
+
+	<h2>What else was hiding</h2>
+	<p>Fixing one check made me look at its neighbour. Fiber also checks that tests don’t leak objects, and that check had a quiet bug of its own: it searched the log for <code>ObjectDB instances leaked at exit</code>, but Godot 4.7 prints <code>ObjectDB instances were leaked at exit</code>. Half of the leak check had never matched anything. With it working, the leak counts from five green runs were identical every time, and the worst batch was over the old limit, so the limit went up from 45 to 70 with the measurements written beside it. That same batch also leaks two real nodes, which may be a genuine leak, so it’s flagged for a separate look.</p>
+	<p>I also checked the other two games. Ansible’s test runner never used <code>-d</code> and already fails on any script error, a missing pass line or zero tests run. Rubbley uses a different test framework, gdUnit4, and I proved it was safe by writing a test that throws a script error on purpose: the run recorded it as an error and exited non-zero.</p>
+
+	<h2>Two playtests that weren’t about the game</h2>
+	<p>The same day, two of Fiber’s scripted playtests, <code>golden_path</code> and <code>crafting</code>, were red in CI. Neither failure had anything to do with gameplay.</p>
+	<p><b>The town loaded without its tiles.</b> Maps are now loaded fresh by path in the background instead of preloaded. The loader split that work across several threads, and on CI’s Linux runner that left the town’s tileset broken. No tiles means no collision, so in <code>golden_path</code> the player fell straight through the town, and <code>crafting</code> hung waiting for a floor. Loading on a single background thread fixed both.</p>
+	<p><b>The scripted player swung at thin air.</b> I watched the fight in the playtest and the problem was pretty clear. Mobs go into a flee state when their health gets low, and the fight step attacked every second or two whether or not the mob was in range, so the mob could just “escape” and the step timed out. The playtest now casts a ray toward the nearest mob, as long as the basic attack’s 80-pixel reach, and only swings if it hits the mob before any wall. Otherwise it walks toward it, so the player can actually catch the mob.</p>
+	<figure>
+		<a href="img/golden-path-fight.webp"><img src="img/golden-path-fight.webp" width="1152" height="648" loading="lazy" alt="A playtest capture on a test map with flat placeholder backgrounds: the player in a corridor, swinging a sword at a green mob with a damage number above it"></a>
+		<figcaption>The <code>golden_path</code> fight step, now in reach. This is a test map, so the flat backgrounds are placeholders.</figcaption>
+	</figure>
+	<p>Fixing the loader alone got the town and crafting steps passing three runs out of three, but the fight still failed two runs out of three. With both fixes, all three steps passed three runs out of three.</p>
+	<p>One flaky unit test went with them. A music test slept a fixed 0.3 seconds before checking that the music director had waited for the next bar line. After one slow frame on CI, both waits could expire in the same frame, and the test checked before the director’s timer fired. It now polls for up to two seconds instead. A test that injected a 350 ms frame failed the old version three times out of three, and passes the new one.</p>
+
+</main>
+
+<p class="post-footer"><a href="/blog/">← More posts</a></p>
+<script src="/js/lightbox.js"></script>
+</body>
+</html>

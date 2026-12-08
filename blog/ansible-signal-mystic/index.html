@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building the Signal Mystic · Brendon Roberto</title>
+<meta name="description" content="Ansible's first real character model, a TV-headed drifter in a duster coat, built by a script in Blender with an agent driving and me reviewing every pass. How it came together, and the approach to 3D art it turned into.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Brendon Roberto">
+<meta property="og:title" content="Building the Signal Mystic">
+<meta property="og:description" content="Ansible&#x27;s first real character model, a TV-headed drifter in a duster coat, built by a script in Blender with an agent driving and me reviewing every pass. How it came together, and the approach to 3D art it turned into.">
+<meta property="og:url" content="https://brendonroberto.com/blog/ansible-signal-mystic/">
+<meta property="og:image" content="https://brendonroberto.com/img/og/ansible-signal-mystic.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brendonroberto.com/blog/ansible-signal-mystic/">
+<link rel="alternate" type="application/rss+xml" title="Brendon Roberto’s blog" href="/blog/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="Brendon Roberto’s blog" href="/blog/feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="preload" href="/fonts/gentium-book-basic/gentium-book-basic-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/open-sans/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/normalize.css">
+<link rel="stylesheet" href="/css/post.css">
+</head>
+<body>
+<header class="post-masthead">
+	<nav><a href="/">Brendon Roberto</a> / <a href="/blog/">Blog</a></nav>
+	<h1>Building the Signal Mystic</h1>
+	<p class="byline"><time datetime="2026-12-06">December 6, 2026</time></p>
+</header>
+
+<main class="post">
+	<p class="lede">Until this week, every character in <a href="/blog/ansible/">Ansible</a> was a procedural placeholder. The Signal Mystic is the first real one: a big drifter in a dusty duster coat with an old CRT television for a head and a radio pack strapped to the back. I built the model in Blender over three days, with an agent writing the model and me watching live in Blender and reviewing every pass.</p>
+
+	<figure>
+		<a href="img/palettes.webp"><img src="img/palettes.webp" width="1500" height="900" alt="Three copies of the same low-poly character side by side: a broad figure in a long coat with a CRT television for a head showing a pixel smiley. The first wears a dusty white coat with magenta and cyan trim, the second a brown coat with orange trim and a red bandana, the third a near-black coat with red and cyan trim and a purple bandana"></a>
+		<figcaption>The finished model in Godot, in its reference colours and two palette swaps</figcaption>
+	</figure>
+
+	<h2>A script, not a sculpt</h2>
+	<p>I’m still learning Blender. Somewhere in the middle of this I was asking how to select an edge loop. So I didn’t want a model that only exists as a pile of hand edits in a <code>.blend</code> file. The Signal Mystic is built by a Python script, and the script is the source of truth. Every measurement lives in one parameter dictionary: the size of the head, the rings the coat is lofted from, the path each strap takes over the shoulders. The agent talks to Blender through <a href="https://github.com/ahujasid/blender-mcp">blender-mcp</a>, runs the script, and takes screenshots to compare against the reference. When I make a tweak by hand in Blender, it gets baked back into the parameters before the next rebuild.</p>
+	<p>The reference is an AI-generated turnaround sheet with front, side and back views. A small script crops the three views and overlays the model on them at the same scale, so I can see exactly where it doesn’t match yet.</p>
+	<figure>
+		<a href="img/compare.webp"><img src="img/compare.webp" width="1398" height="1406" loading="lazy" alt="Two rows of front, side and back views. The top row shows the painted reference character with the low-poly model overlaid semi-transparently on top. The bottom row shows the low-poly model alone: the CRT head, open coat with trim, bandana, belt, chunky boots, and a boxy radio pack with an antenna on the back"></a>
+		<figcaption>Top: the AI-generated turnaround with the model overlaid. Bottom: the model alone.</figcaption>
+	</figure>
+
+	<h2>Pass by pass</h2>
+	<p>The loop was simple. The agent makes a change and shows me a screenshot, I say what’s wrong, and it goes again. The first pass was just proportions, and my only note was that the head needed to shrink by about 10%. After that the notes got more specific:</p>
+	<ul>
+		<li><b>Fingers, not fists.</b> The first hands were blocky fists. I’m going to want the rig to control each finger separately, so the fingers had to be modelled fully extended instead of balled up.</li>
+		<li><b>The head is a solid.</b> The coat was poking through the TV head, and nothing should ever merge with it.</li>
+		<li><b>Straps that wrap.</b> The backpack straps looked like a bunch of rectangles and just disappeared at the front. Now each strap is one continuous ribbon that goes over the shoulder, under the armpit and back to the pack. The pack had also drifted off to one side. The reference has it centred, so it moved to the middle of the back and got bevelled edges.</li>
+		<li><b>The collar folds over.</b> It started out standing straight up, and looking down into the coat from above was a mess of overlapping geometry. The neckline got simplified until the coat, collar and straps all lay together cleanly.</li>
+		<li><b>Lapels, or paint?</b> The lapels looked like two separate pieces stacked on top of the coat, and I asked whether they should even be modelled or just drawn on with a texture. We kept them in the mesh, but as a fold-back of the coat itself, so the lapel and coat are one shell.</li>
+		<li><b>A real bandana</b> instead of a flat triangle on the chest, with folds.</li>
+	</ul>
+	<p>I also lost work twice to scenes I hadn’t saved. The second time, my computer restarted and took the bandana with it. Since the build script is the source of truth, getting it back was just a rerun, but it’s why saving after every accepted change is now part of the loop.</p>
+
+	<h2>Borrowing a course</h2>
+	<p>Halfway through I read <a href="https://x.com/0xrhinox/status/2126313938870522306">How to Make Anything in 3D With Claude and Blender</a> and folded its tips into the workflow. The ones that stuck:</p>
+	<ul>
+		<li><b>Numbers first.</b> Before any geometry, the agent writes the new part’s size, position and material into the parameters and waits for my OK.</li>
+		<li><b>Three rounds, then stop.</b> If a fix isn’t right after three tries, it shows me where it got to instead of grinding on.</li>
+		<li><b>Check by numbers.</b> Every build ends with a report line. I asked for a check on floating parts too: every part says what it rests on, in a chain down to the ground, and the report flags anything that isn’t touching what it should.</li>
+	</ul>
+	<p>The final report reads <code>tris 2892 | height 2.25 m (spec 2.3±0.1) ok | floating none | intersections none</code>.</p>
+
+	<h2>Textures painted by code</h2>
+	<p>The textures are code too. Every part shares one 512×512 atlas, and each pixel is painted from its position on the model: grime that gets heavier toward the hem, the glowing magenta and cyan trim along the coat’s edges, pockets, buttons, the belt buckle, the grille and dials on the radio pack. A second atlas holds the glow. PS1 style is more of an inspiration than a hard rule for Ansible, so I was fine with 512 instead of something tinier, and everything still uses nearest-neighbour sampling to keep the pixels crisp.</p>
+	<p>The face is its own 64×64 texture. I asked for the eyes closer to the mouth and a wider mouth, like the reference. The result had a square, emoji-like look that I actually liked, so that stayed, and the whole face just got scaled up to fill more of the screen, and the eyes moved up about two scanlines.</p>
+
+	<h2>Palette swaps and faces</h2>
+	<p>Once the model was in the game, I wanted recolourable characters, the way PS1 games did palette swaps. The build script now also paints a region map beside the texture, where every pixel says which part it belongs to: coat, trim, bandana, boots and so on, twelve painted regions plus the screen. A shader in Godot recolours each region from a palette while keeping the painted grime and shading. The reference palette reproduces the original texture exactly, so recolours are just different palettes.</p>
+	<p>Then I wanted the TV to emote. There are seven faces now, written as emoticons: <code>:)</code> <code>:D</code> <code>:(</code> <code>&gt;:|</code> <code>:o</code> <code>:l</code> and <code>:3</code>. The screen is drawn live by a shader with scrolling scanlines and a rolling bright band, and when the face changes, the eyes and mouth squash flat, then pop into the new face with a stretch and a little overshoot. The mouth trails the eyes slightly.</p>
+	<figure>
+		<video controls muted loop playsinline preload="none" poster="video/crt-faces.jpg" width="1120" height="600" src="video/crt-faces.mp4"></video>
+		<figcaption>The CRT cycling through its faces, in the reference palette and a dark one</figcaption>
+	</figure>
+
+	<h2>The strategy so far</h2>
+	<p>The Signal Mystic was the test case, and the way it got built is now written down as the guide every agent reads before touching Ansible’s 3D assets. Claude Code, Gemini and <a href="/blog/agent-factory/">agent-factory</a> all load the same file. The short version:</p>
+	<ul>
+		<li><b>Every asset is a script.</b> Parameters in one place, hand edits baked back in, and a full rebuild from scratch has to come out clean before anything is done.</li>
+		<li><b>Code for anything you could measure with a ruler.</b> Coats, CRT heads, packs, buildings, props and ship hulls are all blocky shapes, which suits the PS1 look. Curved flat outlines like hat brims or rifle stocks get traced from an orthographic view and extruded.</li>
+		<li><b>A 3D generator for organic shapes</b> like alien faces, creatures and rocks, things you’d have to sculpt. It costs credits, so the agent asks first, and the cleanup and rigging happen in Blender afterward.</li>
+		<li><b>Me for the decisions</b>: which version, and when it’s done.</li>
+		<li><b>Budgets.</b> Ansible has to run in a browser and on phones, so hero characters get 1,000 to 3,500 triangles. The Signal Mystic sits around 2,900. A whole battle scene gets 15,000.</li>
+		<li><b>Environments are generators, not one-offs.</b> Ansible needs frontier buildings, streets and outposts for battles and Expedition story scenes, and spaceships too. A house or shop is a function that takes width, floors and roof type, and a street places them so no two neighbours match.</li>
+	</ul>
+	<p>The other three characters with turnaround sheets, the Indemnitor, the Cyber Drifter and Model Y33-H4W, only have blockouts so far. Nothing is rigged yet either, but the guide already has the rules for it: joints placed on a grid and approved before any bones go in, weights set by a script that can be rerun, and a pose test that measures how far any edge stretches.</p>
+</main>
+
+<p class="post-footer"><a href="/blog/">← More posts</a></p>
+<script src="/js/lightbox.js"></script>
+</body>
+</html>

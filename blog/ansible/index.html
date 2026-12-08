@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introducing Ansible · Brendon Roberto</title>
+<meta name="description" content="Ansible is a neon spaghetti western: run a frontier outpost, send Drifters on Expeditions, and fight PlayStation-era turn-based battles. The pitch, the Godot, Rust and Nakama stack, and how the game stays fair when a phone loses signal mid-battle.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Brendon Roberto">
+<meta property="og:title" content="Introducing Ansible">
+<meta property="og:description" content="Ansible is a neon spaghetti western: run a frontier outpost, send Drifters on Expeditions, and fight PlayStation-era turn-based battles. The pitch, the Godot, Rust and Nakama stack, and how the game stays fair when a phone loses signal mid-battle.">
+<meta property="og:url" content="https://brendonroberto.com/blog/ansible/">
+<meta property="og:image" content="https://brendonroberto.com/img/og/ansible.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brendonroberto.com/blog/ansible/">
+<link rel="alternate" type="application/rss+xml" title="Brendon Roberto’s blog" href="/blog/feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="preload" href="/fonts/gentium-book-basic/gentium-book-basic-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/open-sans/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/normalize.css">
+<link rel="stylesheet" href="/css/post.css">
+<style>
+/* Layout Rules */
+.stack { margin: 1.5em 0; padding: 0; list-style: none; }
+.stack li { margin: 0 0 0.6em; padding: 0.7em 1em; }
+
+/* Typography Rules */
+.stack b { display: block; }
+
+/* Appearance Rules */
+.stack li { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; }
+</style>
+</head>
+<body>
+<header class="post-masthead">
+	<nav><a href="/">Brendon Roberto</a> / <a href="/blog/">Blog</a></nav>
+	<h1>Introducing Ansible</h1>
+	<p class="byline"><time datetime="2026-12-01">December 1, 2026</time></p>
+</header>
+
+<main class="post">
+	<p class="lede">Ansible is a neon spaghetti western. You keep a lonely frontier outpost running at the edge of known space, staff it with human and alien Drifters, send them out on Expeditions across a fog-covered Star Map, and fight turn-based battles staged like the PlayStation-era Final Fantasy games. It’s early, but there’s a playable battle, and this week the big architecture questions got answered, so it’s a good time to introduce it.</p>
+
+	<figure>
+		<video controls muted playsinline preload="none" poster="video/battle-playtest.jpg" width="1280" height="720" src="video/battle-playtest.mp4"></video>
+		<figcaption>The battle vertical slice, recorded automatically by CI. The models are procedural low-poly placeholders.</figcaption>
+	</figure>
+
+	<h2>The pitch</h2>
+	<ul>
+		<li><b>The outpost.</b> An Ansible is a frontier station. You build it up, research upgrades and keep it defended, and Drifters wander in looking for work.</li>
+		<li><b>Expeditions.</b> Roguelike runs across a Star Map you reveal as you go, with story scenes, skill checks and fights along the way.</li>
+		<li><b>Battles.</b> Three Drifters in a line facing up to eight enemies, with a camera that cuts like a cutscene: an establishing sweep, an over-the-shoulder shot when you pick a command, a Dutch angle when a big move lands.</li>
+		<li><b>Shared squads.</b> You can publish a squad for other players to borrow as a fourth guest in their battles, and both of you earn rewards, capped daily. Co-op without anyone needing to be online at the same time.</li>
+	</ul>
+	<p>The look is “neon western”: holographic HUD panels with notched, wanted-poster frames, a turn order called the High-Noon timeline, and a shared ammo-style resource, the <b>Cylinder</b>. Basic attacks and Guard load a chamber, and signature skills fire one or two. Turn order works like Final Fantasy X’s: faster Drifters act more often, heavy skills push your next turn back, and the HUD previews the new order before you commit.</p>
+
+	<div class="pair">
+		<figure><a href="img/bounty-mark.webp"><img src="img/bounty-mark.webp" width="1280" height="720" loading="lazy" alt="An outlaw in a wide-brimmed hat caught in a gold targeting reticle, with a CRIT -30 popup and a MARKED status, the High-Noon turn order across the top and the squad's health bars at the bottom right"></a><figcaption>Vega Vance uses Bounty Mark</figcaption></figure>
+		<figure><a href="img/outlaw-turn.webp"><img src="img/outlaw-turn.webp" width="1280" height="720" loading="lazy" alt="An outlaw in a long purple coat while a banner reads Redline Kid takes 8 burn damage and the command box reads Outlaw turn, Baron Vex taking aim"></a><figcaption>Baron Vex takes aim, while Burn ticks on Redline Kid</figcaption></figure>
+	</div>
+
+	<h2>The stack</h2>
+	<p>Ansible is meant to run in a browser and on phones, and battles have to be fair when other players’ squads are involved. That pushed the architecture into three pieces:</p>
+	<ul class="stack">
+		<li><b>Client: Godot 4</b>Using the Compatibility renderer, so the same build runs on WebGL2 in a browser and on mobile.</li>
+		<li><b>Rules: a Rust simulation core</b>Battles are resolved by deterministic Rust compiled to WebAssembly. The same inputs always produce the same battle, down to the random rolls.</li>
+		<li><b>Server: Nakama with a Go plugin</b>The server runs that same WebAssembly file through wazero, a WebAssembly runtime written in pure Go, so the server checks battles with exactly the code the rules are written in.</li>
+	</ul>
+	<p>One week’s work went into proving the seam between Rust and Go actually holds up. Each call passes JSON across the boundary, the simulation does all its math in integers so every machine agrees, and the WebAssembly needs no system interface at all. Hardening it turned up the kind of details that only matter once real players are involved. One example: battle seeds are 64-bit numbers, and JavaScript can’t represent every 64-bit integer exactly, so seeds now travel as strings. The random number generator is also pinned to one specific algorithm, so a library update can’t quietly change every roll in the game.</p>
+
+	<h2>Losing signal mid-battle</h2>
+	<p>The question I spent the most time on was what happens when a phone loses signal in the middle of an Expedition. Waiting on the server every turn would mean a spinner on every command. Trusting the client completely would make the shared squad rewards easy to cheat. So the game is split in two.</p>
+	<p><b>Battles run on the device.</b> The server starts a battle and hands out its seed and starting state. From there every turn runs locally with no latency, and the client saves an ordered <b>Action Log</b> after each turn in case the app crashes. When the battle ends, the client sends the whole log in one request, and the server replays it with the same Rust code to check the result. If you lose signal, you can still finish the fight you’re in, and the log goes up when you reconnect. That’s one request per battle instead of one per turn.</p>
+	<p><b>Everything else is the server’s call.</b> Map reveals, story rolls, loot, recruiting, outpost timers and currency all need a connection. While offline you can still browse your roster, the map you’ve already revealed and your outpost, with a clear “requires connection” on anything that would change them.</p>
+	<p>Then the edge cases:</p>
+	<ul>
+		<li><b>A log that doesn’t replay.</b> If the client and server are on the same version and the log doesn’t replay to the same result, the battle is forfeited. That only works if an honest client can never hit it by accident, so the plan makes it a required CI check that Godot’s battle code and the Rust core produce identical results from the same logs.</li>
+		<li><b>A patch mid-battle.</b> If a balance patch ships while you’re fighting, the server sees an older version, skips the penalty, and puts you back at the checkpoint before the battle.</li>
+		<li><b>Two devices.</b> If you play on your phone and your laptop, the server’s copy wins and the stale device resyncs.</li>
+		<li><b>No account, no signal.</b> You get an offline demo battle, clearly labelled as unsaved, that never gets merged into an account later.</li>
+	</ul>
+
+	<h2>Built factory-first</h2>
+	<p>Ansible is an old idea, but its current code is only a couple of weeks old, so it got the process from day one. CI came before most of the gameplay: Rust formatting, lints and tests, the Go bridge built against the fresh WebAssembly, Godot tests run headless, and a playtest job that plays a battle under a virtual display and records the video at the top of this post. Every design question is a ticket on a <a href="/blog/fiber-agents/">wayfinder map</a>, and the answers above came out of those tickets. And since this week, a nightly agent picks up ready issues and opens pull requests, scheduled by <a href="/blog/agent-factory/">agent-factory</a>, the tool I built so this setup isn’t tied to one repo.</p>
+	<p>Next on the list is the connection itself: signing in, restoring a session, and reconnecting cleanly in a browser tab. The first pull request for it is already open. After that, the battles and the Expedition story scenes need real environments, buildings and streets, and spaceships too.</p>
+</main>
+
+<p class="post-footer"><a href="/blog/">← More posts</a></p>
+<script src="/js/lightbox.js"></script>
+</body>
+</html>
