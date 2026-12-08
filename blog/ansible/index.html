@@ -73,7 +73,7 @@
 	<p>One week’s work went into proving the seam between Rust and Go actually holds up. Each call passes JSON across the boundary, the simulation does all its math in integers so every machine agrees, and the WebAssembly needs no system interface at all. Hardening it turned up the kind of details that only matter once real players are involved. One example: battle seeds are 64-bit numbers, and JavaScript can’t represent every 64-bit integer exactly, so seeds now travel as strings. The random number generator is also pinned to one specific algorithm, so a library update can’t quietly change every roll in the game.</p>
 
 	<h2>Losing signal mid-battle</h2>
-	<p>The question I spent the most time on was what happens when a phone loses signal in the middle of an Expedition. Waiting on the server every turn would mean a spinner on every command. Trusting the client completely would make the shared squad rewards easy to cheat. The answer splits the game in two.</p>
+	<p>The question I spent the most time on was what happens when a phone loses signal in the middle of an Expedition. Waiting on the server every turn would mean a spinner on every command. Trusting the client completely would make the shared squad rewards easy to cheat. So the game is split in two.</p>
 	<p><b>Battles run on the device.</b> The server starts a battle and hands out its seed and starting state. From there every turn runs locally with no latency, and the client saves an ordered <b>Action Log</b> after each turn in case the app crashes. When the battle ends, the client sends the whole log in one request, and the server replays it with the same Rust code to check the result. If you lose signal, you can still finish the fight you’re in, and the log goes up when you reconnect. That’s one request per battle instead of one per turn.</p>
 	<p><b>Everything else is the server’s call.</b> Map reveals, story rolls, loot, recruiting, outpost timers and currency all need a connection. While offline you can still browse your roster, the map you’ve already revealed and your outpost, with a clear “requires connection” on anything that would change them.</p>
 	<p>Then the edge cases:</p>
@@ -86,7 +86,7 @@
 
 	<h2>Built factory-first</h2>
 	<p>Ansible is an old idea, but its current code is only a couple of weeks old, so it got the process from day one. CI came before most of the gameplay: Rust formatting, lints and tests, the Go bridge built against the fresh WebAssembly, Godot tests run headless, and a playtest job that plays a battle under a virtual display and records the video at the top of this post. Every design question is a ticket on a <a href="/blog/fiber-agents/">wayfinder map</a>, and the answers above came out of those tickets. And since this week, a nightly agent picks up ready issues and opens pull requests, scheduled by <a href="/blog/agent-factory/">agent-factory</a>, the tool I built so this setup isn’t tied to one repo.</p>
-	<p>Next on the list is the connection itself: signing in, restoring a session, and reconnecting cleanly in a browser tab. The first pull request for it is already open.</p>
+	<p>Next on the list is the connection itself: signing in, restoring a session, and reconnecting cleanly in a browser tab. The first pull request for it is already open. After that, the battles and the Expedition story scenes need real environments, buildings and streets, and spaceships too.</p>
 </main>
 
 <p class="post-footer"><a href="/blog/">← More posts</a></p>

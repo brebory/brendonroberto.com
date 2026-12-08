@@ -46,14 +46,14 @@
 </header>
 
 <main class="post">
-	<p class="lede">In October I wrote about <a href="/blog/fiber-agents/">Fiber’s software factory</a>, the process that lets AI agents write most of Fiber’s code. Since then the factory has been busy: 44 agent pull requests merged in the last week alone. But a merged PR isn’t the same as a good PR. Some of those merged only after I rewrote part of them. So this week I started keeping score.</p>
+	<p class="lede">In October I wrote about <a href="/blog/fiber-agents/">Fiber’s software factory</a>, the process that lets AI agents write most of Fiber’s code. Since then the factory has been busy: 44 agent pull requests merged in the last week alone. But merged doesn’t mean good, and some of those only merged after I rewrote part of them. So this week I started keeping score.</p>
 
 	<h2>What I wanted to know</h2>
 	<p>The weekly factory report already counted PRs opened, merged and closed. None of that answers the question I actually care about: how much of the agents’ work do I end up fixing, what kind of fixes are they, and is it getting better? If a prompt change makes the implementing agent sloppier, I want to see it in a week, not notice it in a month.</p>
 	<p>I worked the design out in a grilling session, wrote it up as a plan, and split it into four small pieces. All four merged the same morning.</p>
 
 	<h2>1. Write down every fix</h2>
-	<p>When I fix something in an agent’s PR, I run a <code>/log-fix</code> skill. It reads the diff of my fix, proposes a <b>kind</b> and a <b>severity</b>, lets me correct them with one picker, and posts a comment on the PR with a small hidden marker:</p>
+	<p>When I fix something in an agent’s PR, I run a <code>/log-fix</code> skill. It reads the diff of my fix, so it works even when I can’t describe the problem. When I logged one of the first fixes, I’d been context switching so much that I didn’t remember what the issue was. It proposes a <b>kind</b> and a <b>severity</b>, lets me correct them with one picker, and posts a comment on the PR with a small hidden marker:</p>
 <pre>&lt;!-- human-fix v1 kind=test-smell severity=nit --&gt;</pre>
 	<p>There are seven kinds: <code>spec-miss</code>, <code>logic-bug</code>, <code>multiplayer-gap</code>, <code>test-smell</code>, <code>standards</code>, <code>docs-drift</code> and <code>rebase-drift</code>. The last one is different: nothing was wrong with the work, but <code>main</code> moved while the PR waited. There are three severities, each with a weight: a <code>nit</code> (1) was fine to merge as it was, a <code>would-ship-bug</code> (3) was a real defect, and <code>blocked-merge</code> (5) means the PR couldn’t land without the fix. The project instructions tell any agent that fixes agent-authored work to offer <code>/log-fix</code> too, so this doesn’t depend on me remembering.</p>
 

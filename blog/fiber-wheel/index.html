@@ -43,7 +43,7 @@
 </header>
 
 <main class="post">
-	<p class="lede">Until this week, you crafted in <a href="/blog/fiber/">Fiber</a> by right-clicking an item in your inventory and picking Manage. It worked, but in a game about thread and the people who work it, crafting was just a menu option. So crafting is moving to a place: a table in every guild town called the <b>Wheel</b>, worked by three crafters called the Weaving Three.</p>
+	<p class="lede">Until this week, you crafted in <a href="/blog/fiber/">Fiber</a> by right-clicking an item in your inventory and picking Manage. It worked, but Fiber is a game about thread and the people who work it, and crafting was just a menu option. So crafting is moving to a place in the world, a table in every guild town called the <b>Wheel</b>, worked by three crafters called the Weaving Three.</p>
 
 	<h2>A table, three tools, three crafters</h2>
 	<p>The Wheel is a spinning wheel, a table in front of it, and the Three standing behind the table. You walk up and press <b>E</b> to weave. The first time, the Three introduce themselves. After that you get a short menu: open the table, ask what they can do, chat, or leave. Closing the table brings you back to that menu, the way you’d step back from a conversation, and you leave from there.</p>
@@ -56,7 +56,7 @@
 			<tr><td>Scissors</td><td>The Cutter</td><td>Salvage an item for materials, unslot a thread, or copy one</td></tr>
 		</tbody>
 	</table></div>
-	<p>You set one item on the table and then work on it with any of the eight operations, in any order, as often as you like. The Three never appear as portraits in the menu, just as hands beside their own tools, and the order of the tools on the table matches where they stand behind it in town. Position is how you learn to tell them apart.</p>
+	<p>You set one item on the table and then work on it with any of the eight operations, in any order, as often as you like. The Three never appear as portraits in the menu, just as hands beside their own tools, and the order of the tools on the table matches where they stand behind it in town, so you learn to tell them apart by where they stand.</p>
 
 	<h2>How it plays</h2>
 	<p>The spec came out of a <a href="/blog/fiber-agents/">wayfinder map</a> with a throwaway prototype and a run of design tickets. Some of the rules it settled:</p>
@@ -74,12 +74,12 @@
 
 	<h2>Clearing the way</h2>
 	<p>The Wheel isn’t built yet. What landed this week was the groundwork: making the inventory just an inventory.</p>
-	<p>First, <b>Character became its own screen.</b> It used to be a tab inside the inventory. Now the menu has three full screens, Inventory, Character and Map, and <b>Q</b>/<b>E</b> or the shoulder buttons page between them. <b>C</b> opens Character directly. Character is now the only place to manage emblems, <a href="/blog/fiber-emblems/">the skills you sew</a>, and it has its own keyboard and controller cursor over every stat and emblem card. Chat had been on C, so it moved to <b>T</b>.</p>
+	<p>First, <b>Character became its own screen.</b> It used to be a tab inside the inventory. Now the menu has three full screens, Inventory, Character and Map, and <b>Q</b>/<b>E</b> or the shoulder buttons page between them. <b>C</b> opens Character directly. I didn’t want it on the left stick click, though, so that binding is gone. Character is now the only place to manage emblems, <a href="/blog/fiber-emblems/">the skills you sew</a>, and it has its own keyboard and controller cursor over every stat and emblem card. Chat had been on C, so it moved to <b>T</b>.</p>
 	<figure>
 		<a href="img/character-screen.webp"><img src="img/character-screen.webp" width="1152" height="648" loading="lazy" alt="Fiber's Character screen: the player's portrait, HP, SP and MP bars, five stat circles and an Offense breakdown on the left, and three skill slots on the right, the first holding Arcane Bolt"></a>
 		<figcaption>The new Character screen, captured by a playtest right after equipping an emblem</figcaption>
 	</figure>
-	<p>Then <b>crafting left the inventory.</b> An item’s menu is now just Equip and Drop. The crafting code underneath is untouched and waiting for the Wheel to use it.</p>
+	<p>Then <b>crafting left the inventory.</b> An item’s menu is now just Equip and Drop, and neither crafting nor emblems can be reached from the inventory anymore. The crafting code underneath is untouched and waiting for the Wheel to use it. That does mean you can’t craft anything until the Wheel is built, and I’m OK with that.</p>
 	<figure>
 		<a href="img/item-menu.webp"><img src="img/item-menu.webp" width="1152" height="648" loading="lazy" alt="Fiber's Inventory screen with a material wallet across the top, an item grid with a Light Sword's card open, a small menu offering only Equip and Drop, and empty equipment slots on the right"></a>
 		<figcaption>Right-clicking an item: Equip or Drop, and no more Manage</figcaption>

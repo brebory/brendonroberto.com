@@ -49,7 +49,7 @@
 	<p class="lede">You’ve probably seen the dialog: “Your local save and your cloud save are different. Which one do you want to keep?” Whichever you pick, you might lose something, and you usually can’t tell what. Rubbley, my <a href="/blog/rubbley-physics/">gravity game</a>, will never show it. This week its save system landed, and the trick is mostly in what the save is allowed to contain.</p>
 
 	<h2>Only save things that merge</h2>
-	<p>A save conflict is hard when two saves can disagree in ways nobody can settle. So Rubbley’s progress save holds only three kinds of thing, and each has an obvious answer when two copies disagree:</p>
+	<p>A save conflict is only hard when two saves can disagree in ways nobody can settle, so Rubbley’s progress save holds only three kinds of thing, and each has an obvious answer when two copies disagree:</p>
 	<div class="tablewrap"><table>
 		<thead><tr><th>What’s saved</th><th>How two copies merge</th></tr></thead>
 		<tbody>
@@ -62,7 +62,7 @@
 <pre>merged.completed   = local.completed ∪ remote.completed
 merged.modifiers   = local.modifiers ∪ remote.modifiers
 merged.best[board] = max(local.best[board], remote.best[board])</pre>
-	<p>One detail matters a lot here. Rubbley saves <b>which modifiers you own</b>, never the stats they add up to. Ids merge cleanly with a union. A saved number like “Mass 1.4” can’t be merged: if one device says 1.4 and the other says 1.3, there’s no telling which upgrades produced each, so the game would have to guess. The game works out the final stats from the ids each time it loads, so the numbers can’t drift.</p>
+	<p>The important detail here is that Rubbley saves <b>which modifiers you own</b>, never the stats they add up to. Ids merge cleanly with a union. A saved number like “Mass 1.4” can’t be merged: if one device says 1.4 and the other says 1.3, there’s no telling which upgrades produced each, so the game would have to guess. The game works out the final stats from the ids each time it loads, so the numbers can’t drift.</p>
 	<p>Settings are kept out of all this. Volume levels and reduced motion live in a separate file that never syncs. You might want the sound up on your desktop and down on your phone.</p>
 
 	<h2>Five stores, three kinds of cloud</h2>
