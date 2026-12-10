@@ -6,7 +6,28 @@
     <atom:link href="https://brendonroberto.com/blog/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Game development deep dives, Fiber dev logs, art and experiments.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 06 Dec 2026 12:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 09 Dec 2026 12:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Grit, Hustle and Moxie</title>
+      <link>https://brendonroberto.com/blog/ansible-classes-and-stats/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/ansible-classes-and-stats/</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Designing Ansible’s five battle classes, the M.I.G.H.T. stat block, Drifter Origins, and the permanent traits and quirks every Drifter rolls on arrival.</description>
+    </item>
+    <item>
+      <title>Two bots for every game</title>
+      <link>https://brendonroberto.com/blog/agent-github-apps/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/agent-github-apps/</guid>
+      <pubDate>Tue, 08 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Fiber, Rubbley and Ansible now share one triage App and one merge App. Why they’re split by job and not by repo, and a setup wizard that burned through my GitHub API limit.</description>
+    </item>
+    <item>
+      <title>Seven hours to seven minutes</title>
+      <link>https://brendonroberto.com/blog/fiber-test-speed/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/fiber-test-speed/</guid>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Fiber’s test suite couldn’t finish in an afternoon. One reload per test, a cached asset import, and an old crash that turned out to be gone.</description>
+    </item>
     <item>
       <title>Building the Signal Mystic</title>
       <link>https://brendonroberto.com/blog/ansible-signal-mystic/</link>
