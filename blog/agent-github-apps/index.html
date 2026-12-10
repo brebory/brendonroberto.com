@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two bots for every game · Brendon Roberto</title>
+<meta name="description" content="Fiber, Rubbley and Ansible now share two GitHub Apps for their agents, one that triages and one that merges. Why they’re split by job and not by repo, and a setup wizard that used up my GitHub API limit in two minutes.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Brendon Roberto">
+<meta property="og:title" content="Two bots for every game">
+<meta property="og:description" content="Fiber, Rubbley and Ansible now share two GitHub Apps for their agents, one that triages and one that merges. Why they’re split by job and not by repo, and a setup wizard that used up my GitHub API limit in two minutes.">
+<meta property="og:url" content="https://brendonroberto.com/blog/agent-github-apps/">
+<meta property="og:image" content="https://brendonroberto.com/img/og/agent-github-apps.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brendonroberto.com/blog/agent-github-apps/">
+<link rel="alternate" type="application/rss+xml" title="Brendon Roberto’s blog" href="/blog/feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="preload" href="/fonts/gentium-book-basic/gentium-book-basic-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/open-sans/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/normalize.css">
+<link rel="stylesheet" href="/css/post.css">
+</head>
+<body>
+<header class="post-masthead">
+	<nav><a href="/">Brendon Roberto</a> / <a href="/blog/">Blog</a></nav>
+	<h1>Two bots for every game</h1>
+	<p class="byline"><time datetime="2026-12-08">December 8, 2026</time></p>
+</header>
+
+<main class="post">
+	<p class="lede">Fiber’s agent pipeline acts on GitHub through two GitHub Apps. One triages pull requests: it labels them and posts the status check that says whether a PR is low-risk. The other merges them, and it’s the only thing allowed past the check on <code>main</code>. When Rubbley got the same pipeline this week, I had to decide whether each game gets its own pair of Apps or they all share one.</p>
+
+	<h2>Split by job</h2>
+	<p>My instinct was to split them per repo, so each game would be walled off from the others.</p>
+	<p>Splitting by job is what actually protects things. The triage App can’t push, and the merge App can’t post the triage status, so no single stolen key can both approve a change and land it. One App for everything would lose that, so it was never an option.</p>
+	<p>One detail surprised me. Rubbley’s planning had assumed that giving each repo its own private key would contain a leak. It doesn’t. A GitHub App can have several private keys, but any one of them can mint tokens for every repo the App is installed on. Once fiber and Rubbley share the merge App, a merge key leaked from Rubbley could push to fiber.</p>
+
+	<h2>Why I shared them anyway</h2>
+	<ul>
+		<li><b>The tokens are short-lived.</b> The workflows mint tokens that only cover the repo they’re running in, and they expire within an hour. A leaked token is much less dangerous than a leaked key.</li>
+		<li><b>The keys are hard to reach.</b> They’re Actions secrets. The merge workflow’s test job, which runs the PR’s code, gets no secrets. PRs from forks never see them. And any change under <code>.github/</code> is high-risk, so a person reviews it before it merges.</li>
+		<li><b>The ruleset limits the damage.</b> Even with the merge key, nobody can force-push or delete <code>main</code>, so anything bad can be rolled back.</li>
+		<li><b>Splitting costs more with every game.</b> Each new repo would need two more Apps, two more keys and two more bot identities, and the triage, merge and metrics scripts would all need to know every repo’s bot names.</li>
+	</ul>
+	<p>If one repo ever has a different level of trust, say it takes outside contributors or someone else has admin on it, that repo gets its own pair. Until then, one pair is shared.</p>
+	<p>So instead of making new Apps, I renamed fiber’s: <code>snackpack-fiber-triage</code> and <code>snackpack-fiber-merge</code> became <code>snackpack-triage</code> and <code>snackpack-merge</code>. Each repo still gets its own private key. That doesn’t contain a leak, but it does mean I can revoke one repo’s key without touching the others. Fiber’s scripts and prompts still used the old bot names, so I filed an issue for it and had it fixed and merged the same day.</p>
+
+	<h2>Wizards</h2>
+	<p>Most of this setup happens in GitHub’s settings pages, which an agent can’t click through for me. So I’ve started using wizards: a bash script the agent writes that walks me through each step, opens the right page, says what to click, takes the values I paste, and stores them as secrets. Rubbley’s had eight stages. The scariest was splitting <code>main</code>’s ruleset, and it creates the new rule against deletion and force-pushes before narrowing the old one, so <code>main</code> is never unprotected in between.</p>
+	<p>Then I asked about Ansible. Its triage and merge workflows ran on GitHub’s built-in Actions token, so one token was doing both jobs. So Ansible moved onto the shared Apps too, with its built-in token cut down to read-only. That had a nice side effect. GitHub doesn’t start workflows for things the built-in token does, so merges into Ansible’s <code>master</code> never ran CI there before. Merges by the App should.</p>
+	<p>Ansible’s wizard is where things went wrong. I ran it with Claude Code’s <code>!</code> prefix, which runs a command right in the session, but the script gets no keyboard that way, so every prompt returned instantly. One prompt was inside a loop that checked the install with a GitHub API call. It spun and used up my account’s limit of 5,000 API calls an hour in about two minutes. Once the limit ran out, <code>gh auth status</code> started reporting my token as invalid, and the wizard told me I wasn’t logged in.</p>
+	<p>I was logged in. The fix made the wizard exit straight away when there’s no keyboard, and check for a token and the remaining API limit instead of trusting <code>gh auth status</code>. The next run still failed, this time saying <code>gh</code> couldn’t reach the GitHub API, right above the API’s own response showing 5,000 calls left. Tidying the script had left a literal <code>\n</code> in the command that reads the limit, so <code>gh</code> got a stray argument. The third run in a real terminal worked.</p>
+	<p>After that, a hand-started triage run got its token from the triage App and kicked off the merge workflow, which got its token from the merge App. There was nothing low-risk to merge yet, so the first real merge by the App, and the CI run on <code>master</code> it should start, is still to come.</p>
+</main>
+
+<p class="post-footer"><a href="/blog/">← More posts</a></p>
+<script src="/js/lightbox.js"></script>
+</body>
+</html>
