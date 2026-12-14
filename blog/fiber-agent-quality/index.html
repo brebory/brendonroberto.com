@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grading the Agents · Brendon Roberto</title>
+<meta name="description" content="Counting merged PRs says nothing about whether agent work was any good. How Fiber now records every human fix to agent output, ties it to the prompt that produced it, and scores it in a weekly report.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Brendon Roberto">
+<meta property="og:title" content="Grading the Agents">
+<meta property="og:description" content="Counting merged PRs says nothing about whether agent work was any good. How Fiber now records every human fix to agent output, ties it to the prompt that produced it, and scores it in a weekly report.">
+<meta property="og:url" content="https://brendonroberto.com/blog/fiber-agent-quality/">
+<meta property="og:image" content="https://brendonroberto.com/img/og/fiber-agent-quality.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brendonroberto.com/blog/fiber-agent-quality/">
+<link rel="alternate" type="application/rss+xml" title="Brendon Roberto’s blog" href="/blog/feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="preload" href="/fonts/gentium-book-basic/gentium-book-basic-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/open-sans/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/normalize.css">
+<link rel="stylesheet" href="/css/post.css">
+<style>
+/* Layout Rules */
+.post pre { margin: 1em 0 1.5em; padding: 1em; overflow-x: auto; }
+.post table { width: 100%; margin: 1em 0 1.5em; border-collapse: collapse; }
+.post th, .post td { padding: 0.4em 0.6em; text-align: left; vertical-align: top; }
+
+/* Typography Rules */
+.post pre { font-size: 0.9em; line-height: 1.5; }
+.post table { font-size: 0.95em; }
+.post th { font-weight: 700; }
+
+/* Appearance Rules */
+.post pre { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; }
+.post th, .post td { border-bottom: 1px solid var(--rule); }
+</style>
+</head>
+<body>
+<header class="post-masthead">
+	<nav><a href="/">Brendon Roberto</a> / <a href="/blog/">Blog</a></nav>
+	<h1>Grading the agents</h1>
+	<p class="byline"><time datetime="2026-11-30">November 30, 2026</time></p>
+</header>
+
+<main class="post">
+	<p class="lede">In October I wrote about <a href="/blog/fiber-agents/">Fiber’s software factory</a>, the process that lets AI agents write most of Fiber’s code. Since then the factory has been busy: 44 agent pull requests merged in the last week alone. But merged doesn’t mean good, and some of those only merged after I rewrote part of them. So this week I started keeping score.</p>
+
+	<h2>What I wanted to know</h2>
+	<p>The weekly factory report already counted PRs opened, merged and closed. None of that answers the question I actually care about: how much of the agents’ work do I end up fixing, what kind of fixes are they, and is it getting better? If a prompt change makes the implementing agent sloppier, I want to see it in a week, not notice it in a month.</p>
+	<p>I worked the design out in a grilling session, wrote it up as a plan, and split it into four small pieces. All four merged the same morning.</p>
+
+	<h2>1. Write down every fix</h2>
+	<p>When I fix something in an agent’s PR, I run a <code>/log-fix</code> skill. It reads the diff of my fix, so it works even when I can’t describe the problem. When I logged one of the first fixes, I’d been context switching so much that I didn’t remember what the issue was. It proposes a <b>kind</b> and a <b>severity</b>, lets me correct them with one picker, and posts a comment on the PR with a small hidden marker:</p>
+<pre>&lt;!-- human-fix v1 kind=test-smell severity=nit --&gt;</pre>
+	<p>There are seven kinds: <code>spec-miss</code>, <code>logic-bug</code>, <code>multiplayer-gap</code>, <code>test-smell</code>, <code>standards</code>, <code>docs-drift</code> and <code>rebase-drift</code>. The last one is different: nothing was wrong with the work, but <code>main</code> moved while the PR waited. There are three severities, each with a weight: a <code>nit</code> (1) was fine to merge as it was, a <code>would-ship-bug</code> (3) was a real defect, and <code>blocked-merge</code> (5) means the PR couldn’t land without the fix. The project instructions tell any agent that fixes agent-authored work to offer <code>/log-fix</code> too, so this doesn’t depend on me remembering.</p>
+
+	<h2>2. Know which prompt wrote it</h2>
+	<p>A fix is only useful if I can trace it back, and the PR author can’t tell me: the routines run as my GitHub account, so agent PRs and mine look the same. Every PR an agent opens now ends with a provenance line naming the routine that ran and the <code>main</code> commit it read its prompt from:</p>
+<pre>&lt;!-- agent-provenance v1 routine=scheduled prompt_sha=d9b316d6 --&gt;</pre>
+	<p>It also gets an <code>agent-authored</code> label. I backfilled the label on the 26 open PRs that already had a Claude Code footer. The routines read their prompts from <code>main</code>, so the change took effect on the very next scheduled run.</p>
+
+	<h2>3. Trace regressions to their source</h2>
+	<p>Some problems get past review and turn up later as bugs. Whoever labels an issue <code>regression</code> now adds a line naming the PR that introduced it. That lets the report count <b>escaped defects</b>: agent work that passed review and broke something anyway.</p>
+
+	<h2>4. Put it in the weekly report</h2>
+	<p>The factory metrics script now has an <b>Agent output quality</b> section, with a week-on-week change beside every number:</p>
+	<div class="tablewrap"><table>
+		<thead><tr><th>Number</th><th>What it means</th></tr></thead>
+		<tbody>
+			<tr><td>First-pass yield</td><td>Share of merged agent PRs that needed no human fix</td></tr>
+			<tr><td>Correction load</td><td>Severity-weighted fixes per merged agent PR</td></tr>
+			<tr><td>Fixes by kind and severity</td><td>Where the effort goes</td></tr>
+			<tr><td>Per-routine table</td><td>Each routine, and the prompt hashes that needed fixes</td></tr>
+			<tr><td>Escaped defects</td><td>Regressions traced to agent PRs</td></tr>
+			<tr><td>Rebase drift</td><td>Fixes caused only by waiting, with the median PR age</td></tr>
+		</tbody>
+	</table></div>
+	<p>Rebase drift is left out of first-pass yield and correction load on purpose. It measures how long PRs sit, not how good the work was, and counting it as an agent mistake would punish the agents for my slow reviews.</p>
+
+	<h2>The first numbers</h2>
+	<p>The first real run covered 44 merged agent PRs and the two fixes I’d logged that day. One was a test smell, a nit. The other was rebase drift on a PR that had to wait for something else to merge, and the median age of PRs fixed for drift was 13.9 days. That second number measures the review queue rather than the agents: the PR had been open almost two weeks when it needed the fix.</p>
+	<p>Two fixes don’t make a trend, and the numbers are only as good as the logging: a fix nobody logs is invisible. The point of this week was to start collecting, so that in a month the report can answer the question instead of me guessing. When one kind of fix keeps coming up, that’s the next prompt, skill or lint rule to change, and later reports will show whether the change helped.</p>
+
+	<h2>What’s next</h2>
+	<p>This is a one-week pilot in Fiber. If the numbers turn out to be useful, the markers and the report section move into <a href="/blog/agent-factory/">agent-factory</a>, the tool I use to run the same kind of factory in other repos, so every project gets the same scorecard.</p>
+</main>
+
+<p class="post-footer"><a href="/blog/">← More posts</a></p>
+<script src="/js/lightbox.js"></script>
+</body>
+</html>
