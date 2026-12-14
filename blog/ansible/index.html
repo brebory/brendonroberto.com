@@ -42,7 +42,7 @@
 </header>
 
 <main class="post">
-	<p class="lede">Ansible is a neon spaghetti western. You keep a lonely frontier outpost running at the edge of known space, staff it with human and alien Drifters, send them out on Expeditions across a fog-covered Star Map, and fight turn-based battles staged like the PlayStation-era Final Fantasy games. It’s early, but there’s a playable battle, and this week the big architecture questions got answered, so it’s a good time to introduce it.</p>
+	<p class="lede">Ansible is a neon spaghetti western. You keep a lonely frontier outpost running at the edge of known space and staff it with Drifters: humans, aliens and robots. You send them out on Expeditions across a fog-covered Star Map, where they fight turn-based battles staged like the PlayStation-era Final Fantasy games. It’s early, but there’s a playable battle, and this week the big architecture questions got answered, so it’s a good time to introduce it.</p>
 
 	<figure>
 		<video controls muted playsinline preload="none" poster="video/battle-playtest.jpg" width="1280" height="720" src="video/battle-playtest.mp4"></video>
@@ -61,6 +61,13 @@
 	<div class="pair">
 		<figure><a href="img/bounty-mark.webp"><img src="img/bounty-mark.webp" width="1280" height="720" loading="lazy" alt="An outlaw in a wide-brimmed hat caught in a gold targeting reticle, with a CRIT -30 popup and a MARKED status, the High-Noon turn order across the top and the squad's health bars at the bottom right"></a><figcaption>Vega Vance uses Bounty Mark</figcaption></figure>
 		<figure><a href="img/outlaw-turn.webp"><img src="img/outlaw-turn.webp" width="1280" height="720" loading="lazy" alt="An outlaw in a long purple coat while a banner reads Redline Kid takes 8 burn damage and the command box reads Outlaw turn, Baron Vex taking aim"></a><figcaption>Baron Vex takes aim, while Burn ticks on Redline Kid</figcaption></figure>
+	</div>
+
+	<p>That HUD was the first pass, and all that neon made a battle hard to read. For the second pass I used Red Dead Redemption 2’s UI as the north star: calm, matte dark panels with light text, and neon saved for the selected command and status tags. The prototype built three directions, and I picked the one it named <b>Starlight Ink</b>: dark ink panels with torn edges and a straight top, and a solid cyan bar on whatever’s selected. Targeting moved into the scene too. You click an enemy, or move to one with WASD or a stick, instead of picking it from a list.</p>
+
+	<div class="pair">
+		<figure><a href="img/starlight-ink-commands.webp"><img src="img/starlight-ink-commands.webp" width="1280" height="720" loading="lazy" alt="The Starlight Ink HUD: matte dark panels with torn edges along the bottom of the screen, showing the squad's health, Vega Vance's revolver cylinder with three rounds loaded, and a command list with Quickdraw highlighted in solid cyan, with a plain-text turn queue at the top right"></a><figcaption>Starlight Ink: picking a command</figcaption></figure>
+		<figure><a href="img/starlight-ink-targeting.webp"><img src="img/starlight-ink-targeting.webp" width="1280" height="720" loading="lazy" alt="The same battle with Quickdraw locked in, a cyan reticle and ground ring on Redline Kid, the enemy nameplate highlighted, and Back and Draw buttons in the command panel"></a><figcaption>Aiming at Redline Kid in the scene</figcaption></figure>
 	</div>
 
 	<h2>The stack</h2>
