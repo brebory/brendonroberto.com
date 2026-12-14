@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grit, Hustle and Moxie · Brendon Roberto</title>
+<meta name="description" content="Designing Ansible’s five battle classes, the M.I.G.H.T. stat block, Drifter Origins, and the traits and quirks every Drifter rolls when they show up at the outpost.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Brendon Roberto">
+<meta property="og:title" content="Grit, Hustle and Moxie">
+<meta property="og:description" content="Designing Ansible’s five battle classes, the M.I.G.H.T. stat block, Drifter Origins, and the traits and quirks every Drifter rolls when they show up at the outpost.">
+<meta property="og:url" content="https://brendonroberto.com/blog/ansible-classes-and-stats/">
+<meta property="og:image" content="https://brendonroberto.com/img/og/ansible-classes-and-stats.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brendonroberto.com/blog/ansible-classes-and-stats/">
+<link rel="alternate" type="application/rss+xml" title="Brendon Roberto’s blog" href="/blog/feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="preload" href="/fonts/gentium-book-basic/gentium-book-basic-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/open-sans/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/normalize.css">
+<link rel="stylesheet" href="/css/post.css">
+<style>
+/* Layout Rules */
+.tablewrap { overflow-x: auto; }
+.post table { width: 100%; margin: 1em 0 1.5em; border-collapse: collapse; }
+.post th, .post td { padding: 0.4em 0.6em; text-align: left; vertical-align: top; }
+
+/* Typography Rules */
+.post table { font-size: 0.95em; }
+.post th { font-weight: 700; }
+.post td.num, .post th.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* Appearance Rules */
+.post th, .post td { border-bottom: 1px solid var(--rule); }
+</style>
+</head>
+<body>
+<header class="post-masthead">
+	<nav><a href="/">Brendon Roberto</a> / <a href="/blog/">Blog</a></nav>
+	<h1>Grit, Hustle and Moxie</h1>
+	<p class="byline"><time datetime="2026-12-09">December 9, 2026</time></p>
+</header>
+
+<main class="post">
+	<p class="lede">Ansible’s Drifters got their classes and their stats this week and last. Both came out of grilling sessions, where an agent works through a design ticket one question at a time and I answer, push back or rename things. The classes were locked on December 1. The stats, Origins and traits took most of December 9, and that’s the session where I disagreed with the agent the most.</p>
+
+	<h2>Two kinds of role</h2>
+	<p>The first problem was the word “role.” The glossary used it for what a Drifter does at the outpost and for what they do in a fight, and those aren’t the same thing. So it’s split in two. An <b>Outpost Role</b> is a job back at base: Builder, Researcher or Defender. A <b>Battle Class</b> is how a Drifter fights on an Expedition. Enemy archetypes are modelled separately again, under their faction, instead of sharing one big enum with the players.</p>
+
+	<h2>Five classes</h2>
+	<p>When the session opened, the agent started designing classes from scratch. I’d already grilled this in an earlier session and settled on Gunslinger, Vanguard, Shaman, Bounty Hunter and a fifth, Demolitionist, so we picked up from there instead. The old placeholder names, TechShaman and Bounty-Sniper, are retired.</p>
+	<div class="tablewrap"><table>
+		<thead><tr><th>Class</th><th>Job</th><th>Signature</th></tr></thead>
+		<tbody>
+			<tr><td><b>Gunslinger</b></td><td>Single-target damage</td><td>Crit bursts, sure-hit deadeye shots, bouncing Ricochet shots, finishers on Marked targets</td></tr>
+			<tr><td><b>Vanguard</b></td><td>Tank</td><td>Taunt, Shields, front-row cleaves, slams that Stun and push an enemy’s next turn back</td></tr>
+			<tr><td><b>Shaman</b></td><td>Support and control</td><td>Heals, cleanses, party Shields, Haste, Shock and Slow</td></tr>
+			<tr><td><b>Bounty Hunter</b></td><td>Generalist</td><td>Fills whatever gap the squad has: Marked primers, snares, disruption, an emergency med-patch</td></tr>
+			<tr><td><b>Demolitionist</b></td><td>Swarm clearing</td><td>Splash, row and all-enemy ordnance, stacking Burn, and burning enemies that explode when they die</td></tr>
+		</tbody>
+	</table></div>
+	<p>One idea carried over from my 2016 design doc for Ansible, back when it was a roguelike card game: classes should feel different because of effects only they have, not because their numbers are shuffled around. Each class has its own hooks. A Gunslinger can counter-draw when they’re hit or dodge. A Vanguard can step in front of an ally who’s being targeted. A Demolitionist’s kills chain into explosions.</p>
+
+	<h2>The kit</h2>
+	<p>Every Drifter gets the same five commands every turn: <b>Attack</b>, <b>Skills</b>, <b>Guard</b>, <b>Item</b> and <b>Flee</b>. Attack and Guard are free and each load a chamber of the Cylinder, the squad’s shared five-chamber action pool. Skills spend one or two chambers. Under Skills, a Drifter equips three active skills from a pool of six for their class, and one to three passives from a six-node tree as they level. You swap them between fights.</p>
+	<p>Players don’t have cooldowns. The Cylinder is the limit, along with how long an action delays your next turn: quick actions put you back on the turn order at 75% of your normal wait, standard ones at 100%, heavy finishers at 125%. Enemies use cooldowns instead, because that keeps what they’re about to do readable. A borrowed fourth Drifter from another player’s squad shares the Cylinder, so with a guest in the line-up the squad starts with four chambers loaded instead of three.</p>
+
+	<h2>Statuses and the rule that fixed a bug</h2>
+	<p>There are eleven statuses, seven debuffs and four buffs, plus Shield, a pool of extra health that soaks damage before HP does. Most refresh when reapplied. Burn and Shock stack up to three times. Stun comes with a short immunity afterward, so a boss can’t be stunned forever.</p>
+	<p>The rule that took the most thought was when buffs run out. The battle prototype had a bug where a buff a Drifter put on themselves could run out before it did anything. Now buffs like Guard, Taunt and Haste count down at the start of their holder’s next turn, so a one-turn Guard always lasts until that Drifter acts again. Debuffs count down at the end of the afflicted combatant’s turn.</p>
+	<p>Passives react to things that happen in a fight, like an ally being targeted or a crit landing, and those reactions can trigger other reactions. To keep that from looping, the chain stops two levels deep, and each passive fires at most once per action. Without that second rule, a Demolitionist hitting eight enemies at once could set off eight counter-attacks.</p>
+
+	<h2>From four stats to M.I.G.H.T.</h2>
+	<p>On December 1 the stats were <code>grit</code>, <code>aim</code>, <code>tech</code> and <code>speed</code>. When the stats ticket came up on December 9, the agent recommended keeping exactly those four so no stat would be dead weight in combat. I wanted a fifth, <b>Moxie</b>, and I didn’t want it to be dead weight either. So Moxie powers Crossfire, the paired combo attack two Drifters do together, and the potency of some buff skills. Outside of battle it covers bluffing and parley checks in story scenes and morale at the outpost.</p>
+	<p>I also wanted something more western than “speed.” I was thinking “swift,” but it didn’t quite fit. The agent offered Draw, Hustle, Quick and Reflex. Hustle won, because it works for turn speed in a fight and for how fast a Drifter works at the outpost.</p>
+	<p>Then I looked at the five letters and asked whether they spelled anything. I saw GMATH. Swapping one name made it work: <code>aim</code> became <b>Ironsight</b>, and the stats spell <b>M.I.G.H.T.</b></p>
+	<div class="tablewrap"><table>
+		<thead><tr><th>Stat</th><th>What it does</th></tr></thead>
+		<tbody>
+			<tr><td><b>Moxie</b></td><td>Crossfire power, buff potency, social checks, outpost morale</td></tr>
+			<tr><td><b>Ironsight</b></td><td>Weapon damage, crit chance, accuracy</td></tr>
+			<tr><td><b>Grit</b></td><td>Max HP, damage mitigation, status resistance</td></tr>
+			<tr><td><b>Hustle</b></td><td>Turn speed, evasion, work pace</td></tr>
+			<tr><td><b>Tech</b></td><td>Gadgets and explosives, heals and Shields, Burn and Shock damage</td></tr>
+		</tbody>
+	</table></div>
+	<p>Hustle feeds the turn order directly: a Drifter’s wait between turns is <code>10000 / hustle</code>, in integer math so the server and every client agree.</p>
+
+	<h2>Origins</h2>
+	<p>The design doc called Drifter lineages “Species,” with placeholder names like Vexari and Chitinoid. That’s now <b>Origin</b>: it’s the Drifter’s origin. The four launch Origins match the four character turnaround sheets I already have, and one of them, the <a href="/blog/ansible-signal-mystic/">Signal Mystic</a>, has a finished model. I want Ansible to be a hero collector, so more Origins, alien and human, will come later.</p>
+	<p>Each Origin has a starting stat profile worth 65 points, on a scale of roughly 8 to 18, and every Drifter rolls up to two points either way on each stat. Each one also rolls one permanent Origin Perk from a pool of three, so two Signal Mystics don’t play the same.</p>
+	<div class="tablewrap"><table>
+		<thead><tr><th>Origin</th><th class="num">M</th><th class="num">I</th><th class="num">G</th><th class="num">H</th><th class="num">T</th><th>Available</th></tr></thead>
+		<tbody>
+			<tr><td><b>Cyber-Drifter</b>, an augmented frontier gunslinger</td><td class="num">13</td><td class="num">16</td><td class="num">10</td><td class="num">16</td><td class="num">10</td><td>From the start</td></tr>
+			<tr><td><b>Signal Mystic</b>, a robed synth with a CRT for a head</td><td class="num">15</td><td class="num">10</td><td class="num">11</td><td class="num">12</td><td class="num">17</td><td>From the start</td></tr>
+			<tr><td><b>Model Y33-H4W</b>, a horned industrial mecha-bot</td><td class="num">10</td><td class="num">14</td><td class="num">17</td><td class="num">11</td><td class="num">13</td><td>From the start</td></tr>
+			<tr><td><b>Indemnitor</b>, a talisman-sealed spacesuit with something void-touched inside</td><td class="num">14</td><td class="num">10</td><td class="num">14</td><td class="num">12</td><td class="num">15</td><td>Unlocked later</td></tr>
+		</tbody>
+	</table></div>
+	<p>You start with one of each of the first three, so your first squad shows off all three starter silhouettes.</p>
+
+	<h2>Traits and quirks</h2>
+	<p>Every Drifter also arrives with positive <b>Traits</b> and one <b>Quirk</b>. I asked for 15 traits and 10 quirks, with five of each mirroring the stats: a +2 trait and a −2 quirk for every letter of M.I.G.H.T. The rest cover combat, outpost jobs and story scenes. The agent drafted names and I renamed about half of them. First-Light became <b>Quick-Draw</b>, Iron-Nerve became <b>Resilient</b>, Frontier-Wright became <b>Busy-Hands</b>, and Partner-Up, the Crossfire bonus, became <b>Like-Kilkenny-Cats</b>.</p>
+	<p>For the quirks, the agent recommended trade-offs: a small upside with a real downside, so curing one would be a <i>Darkest Dungeon</i>-style “cure it or lean into it” decision. I went the other way. Quirks are purely negative, and they’re permanent. Injuries and Scars from battle can be treated, but a quirk is part of who that Drifter is, and you can’t remove it. Bad-Reputation became <b>Outlaw</b>, a penalty on peaceful parley checks that also tags the Drifter for outlaw story beats.</p>
+	<p>Rolls are guarded so they can’t contradict themselves. No Drifter gets <b>Dead-Eye</b> and <b>Shaky-Hands</b>, or <b>Smooth-Talker</b> and <b>Outlaw</b>, or an outpost work trait with <b>Slacker</b>.</p>
+
+	<h2>Who shows up</h2>
+	<p>New Drifters wander into the Saloon. They arrive at one of three Bounty Grades: 1★ Greenhorn, 2★ Ace with five more stat points and a second trait, or 3★ Legend, whose traits are half again as strong. Any Drifter can be promoted all the way to 3★ at the outpost, so the starters you get attached to never become obsolete.</p>
+	<p>I want the collecting without gacha, at least I think so. How Ansible makes money is still undecided and gets its own planning map later. What I did lock is a server-enforced cap of six free arrivals a day, which can grow with outpost upgrades. Without it, people who grind would pull far ahead of people who play casually. A <b>Drifter Beacon</b> skips the cap and brings in higher-grade candidates right away, and that’s the hook monetization might hang on. If your roster drops below three living Drifters, free Greenhorns show up anyway, so losing Drifters can never lock you out of the game.</p>
+	<p>Drifters can die, so there’s also a <b>Drifter Codex</b>. It tracks the Origins you’ve found, and you can pin your favourite Drifters to it, living, retired or fallen, with their traits, deeds and scars, so you have a record of them after they’re gone.</p>
+	<p>None of this is in the Rust battle core yet. The combat tickets waiting to be built will use the M.I.G.H.T. names from the start, and the next question to grill is how one Drifter can hold an outpost job and a battle class at the same time.</p>
+</main>
+
+<p class="post-footer"><a href="/blog/">← More posts</a></p>
+<script src="/js/lightbox.js"></script>
+</body>
+</html>
