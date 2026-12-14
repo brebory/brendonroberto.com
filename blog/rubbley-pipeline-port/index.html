@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Pipeline That Builds Itself · Brendon Roberto</title>
+<meta name="description" content="More of Fiber's agent pipeline moves over to Rubbley. Bootstrapping a pipeline that has to build itself, a deploy that failed one run in five, and line endings that broke a check only on Windows.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Brendon Roberto">
+<meta property="og:title" content="A Pipeline That Builds Itself">
+<meta property="og:description" content="More of Fiber&#x27;s agent pipeline moves over to Rubbley. Bootstrapping a pipeline that has to build itself, a deploy that failed one run in five, and line endings that broke a check only on Windows.">
+<meta property="og:url" content="https://brendonroberto.com/blog/rubbley-pipeline-port/">
+<meta property="og:image" content="https://brendonroberto.com/img/og/rubbley-pipeline-port.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brendonroberto.com/blog/rubbley-pipeline-port/">
+<link rel="alternate" type="application/rss+xml" title="Brendon Roberto’s blog" href="/blog/feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="preload" href="/fonts/gentium-book-basic/gentium-book-basic-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/open-sans/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/normalize.css">
+<link rel="stylesheet" href="/css/post.css">
+</head>
+<body>
+<header class="post-masthead">
+	<nav><a href="/">Brendon Roberto</a> / <a href="/blog/">Blog</a></nav>
+	<h1>A pipeline that builds itself</h1>
+	<p class="byline"><time datetime="2026-12-11">December 11, 2026</time></p>
+</header>
+
+<main class="post">
+	<p class="lede">Last week I started <a href="/blog/rubbley-agent-workflow/">porting Fiber’s agent workflow to Rubbley</a>, beginning with the hand-off skill. This week the rest of the port got planned as eleven phases, and seven of them landed. Most of what was interesting happened before any agent wrote code.</p>
+
+	<h2>A pipeline that has to build itself</h2>
+	<p>The port is a wayfinder map, and its type said <code>human-implementation</code>. Nobody wrote down why. The likely reason is that the pipeline can’t pick up its own first issue before issue pickup exists. I wanted it switched to <code>afk-implementation</code>, so the hand-off would end in issues agents can do unattended. But some of the work can’t be done by an agent at all: creating GitHub Apps, adding secrets, splitting the branch rules and scheduling the cloud routines all happen in dashboards, as me.</p>
+	<p>So the setup only I can do became its own ticket, and the hand-off won’t run until that ticket is closed. When it closes, it records every ID the later issues need: App IDs, bot logins and the ruleset ID. Then every issue the hand-off writes can assume the setup exists. For the dashboard steps, the agent wrote a throwaway wizard script that walks me through each page and saves the IDs as it goes. The order is simple: I run the first phase myself, because it’s the one that brings issue pickup online, and from then on pickup takes the remaining phases one a day in dependency order. The routines are scheduled up front. Until a routine’s prompt file is on <code>main</code>, it starts, finds nothing and exits.</p>
+	<p>One detail I almost missed: pickup takes any issue labelled <code>ready-for-agent</code>, and five older Rubbley issues already had that label. They’ve lost it until the port is done, so the first thing pickup works on is the pipeline itself.</p>
+
+	<p>The agents act through two GitHub Apps, one that triages and one that merges. Rather than give Rubbley its own pair, it now shares Fiber’s, renamed so they belong to no single game. I wrote up <a href="/blog/agent-github-apps/">why they’re split by job and not by repo</a> separately.</p>
+
+	<h2>A deploy that failed one run in five</h2>
+	<p>Every merge to Rubbley’s <code>main</code> publishes a web build I can playtest. A merge failed to deploy, and it turned out the deploy had failed on 4 of the last 21 merges. The deploy job uploads the build, and seconds later GitHub’s Pages deploy action looks up the run’s uploads exactly once, with no retry. When GitHub’s list hasn’t caught up yet, it can’t find the build. Now the build job uploads it as its last step, so the gap between the two jobs gives the list time to catch up.</p>
+
+	<h2>Line endings, again</h2>
+	<p>The second phase split the agent instructions into an <code>AGENTS.md</code>, which Antigravity reads as well as Claude Code. Skills keep a single source in <code>.claude/skills/</code>, with an exact mirror in <code>.agents/skills/</code>, and a check fails if the two differ. On my Windows checkout that check failed even though nothing had changed. Git stores the files with Unix line endings, but some copies on disk had Windows ones, so the mirror differed byte for byte. The comparison now ignores trailing carriage returns, and my checkout was reset so every file on disk matches git.</p>
+	<p>The third phase moved CI’s checks into one shared gate, so the merge bot can rerun exactly the same checks before it merges. The four phases left, starting with that merge bot, are all ready for agents.</p>
+</main>
+
+<p class="post-footer"><a href="/blog/">← More posts</a></p>
+<script src="/js/lightbox.js"></script>
+</body>
+</html>

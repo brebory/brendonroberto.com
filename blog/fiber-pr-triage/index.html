@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twenty-Seven Pull Requests · Brendon Roberto</title>
+<meta name="description" content="A day spent getting Fiber's open pull requests from 27 down to under 10. What turned up while merging them, a vignette that darkened the UI, blue boxes that were never part of the game, and a freeze that had been there all along.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Brendon Roberto">
+<meta property="og:title" content="Twenty-Seven Pull Requests">
+<meta property="og:description" content="A day spent getting Fiber&#x27;s open pull requests from 27 down to under 10. What turned up while merging them, a vignette that darkened the UI, blue boxes that were never part of the game, and a freeze that had been there all along.">
+<meta property="og:url" content="https://brendonroberto.com/blog/fiber-pr-triage/">
+<meta property="og:image" content="https://brendonroberto.com/img/og/fiber-pr-triage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brendonroberto.com/blog/fiber-pr-triage/">
+<link rel="alternate" type="application/rss+xml" title="Brendon Roberto’s blog" href="/blog/feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="preload" href="/fonts/gentium-book-basic/gentium-book-basic-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/open-sans/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/normalize.css">
+<link rel="stylesheet" href="/css/post.css">
+</head>
+<body>
+<header class="post-masthead">
+	<nav><a href="/">Brendon Roberto</a> / <a href="/blog/">Blog</a></nav>
+	<h1>Twenty-seven pull requests</h1>
+	<p class="byline"><time datetime="2026-12-12">December 12, 2026</time></p>
+</header>
+
+<main class="post">
+	<p class="lede"><a href="/blog/fiber-agents/">Fiber’s agents</a> open pull requests every night, and they open them faster than I review them. By Saturday morning there were 27 open. My goal for the day was under 10, with an agent doing the legwork and me looking at every PR before it merged.</p>
+
+	<h2>Merging on fresh CI</h2>
+	<p>Every PR has one check that matters, the test run, and the repo has no branch protection. So nothing stopped a PR merging on a green check from three weeks ago. Before each merge, the agent updated the branch from <code>main</code>, waited for a fresh test run and read the diff. Then it brought me what it found, and merged only the PRs I approved. It worked through them oldest first, in batches, and closed a couple that only explored ideas their tickets had already recorded.</p>
+	<p>Most of the day was ordinary review, but a few things turned up that I want to remember:</p>
+	<ul>
+		<li><b>A test that passed by luck.</b> A fix for gates picking the same carrier twice came with a test that passed without the fix, because seed 1 happens to pick two different carriers. The test now runs over 20 seeds, so a collision is certain without the fix.</li>
+		<li><b>Two functions with the same name, and no error.</b> Fiber’s server code runs on Nakama, which loads every JavaScript module into one shared global scope. Two PRs each defined a top-level <code>recordResponse</code>, and in Nakama one silently replaces the other. Another pair would have clashed on <code>parsePayload</code>. Both got renamed before merging, and a test that fails on duplicate globals is now a ticket.</li>
+		<li><b>A guard that only <code>main</code> could trip.</b> <code>main</code> has a test that bans retired terms. One PR passed its own CI, merged, and then failed that test on <code>main</code>, because one of its test fixtures still used a retired term. A small follow-up PR fixed it the same evening.</li>
+		<li><b>A renamed prompt.</b> One PR renamed the prompt file that the daily issue pickup reads, so I had the scheduled task updated to point at the new name the same day.</li>
+	</ul>
+	<p>By early evening the count was 9.</p>
+
+	<h2>Cloth on the title screen</h2>
+	<p>One of the merges was a new title screen. I’d asked whether <a href="https://github.com/zhojyu/nedo">NeDO</a>, a brand-new neural cloth solver, could give it a realistic fabric background that ripples under the cursor. It couldn’t. It’s an offline research tool that needs an NVIDIA GPU on Linux, and a pre-rendered clip can’t react to the cursor, which was the whole point. So the old background shader, three sine waves, became woven cloth that behaves like a heavy curtain instead. Dragging the cursor leaves a soft trough, a click leaves a dent, and both spring back in under a second. I made it gray, so the blue menu stands out.</p>
+	<figure>
+		<a href="img/title-cloth.webp"><img src="img/title-cloth.webp" width="1152" height="648" loading="lazy" alt="Fiber’s title screen: a stitched cyan logo over a dark gray woven fabric background, with a blue menu of New Character, Settings and Quit. In the lower right the weave dips into a soft diagonal trough where the cursor was dragged"></a>
+		<figcaption>A cursor drag leaves a trough in the weave, lower right</figcaption>
+	</figure>
+
+	<h2>A vignette over the HUD</h2>
+	<p>One PR made caves darker the further you are from a light, and I wanted to see it myself before it merged. The agent set it up in its own worktree, launched the game, and added a local-only helper that warps me straight into the procedural cave after spawning. The darkness worked, but it darkened the HUD too. Only game elements should be darkened, never the UI. The overlay now draws inside the game world, on top of everything else there, instead of on a UI layer. The terrain, the background and the mobs go dark, and the health bars, dialogs and damage numbers stay bright.</p>
+	<figure>
+		<a href="img/vignette.webp"><img src="img/vignette.webp" width="1152" height="648" loading="lazy" alt="A dark cave level in Fiber. A soft circle of warm light surrounds a small round character on a ledge, showing the green terrain at full colour. Beyond it everything is dim, with enemy silhouettes on the ledges above. The health, stamina and mana panel in the top-left corner is at full brightness"></a>
+		<figcaption>The static cave with the fix: dark beyond the player’s light, HUD untouched</figcaption>
+	</figure>
+
+	<h3>The blue boxes</h3>
+	<p>In the procedural cave I noticed the rooms were invisible, just collision you couldn’t see. I was sure they used to be blue boxes, and asked what had removed them. Nothing had. The rooms have never had any visuals. My editor has <b>Debug → Visible Collision Shapes</b> switched on for the project, so whenever I pressed F5, Godot drew every collision shape as a blue box, and I’d been taking the debug view for the rooms themselves. A game launched from the command line, like the agent’s, has nothing to show. The room authoring guide says every room should be painted with the cave tileset, and none ever was, so that’s a ticket now.</p>
+
+	<h2>The freeze that was always there</h2>
+	<p>While testing the cave I noticed a big freeze every time I triggered an encounter, and assumed one of the day’s merges had caused it. None had. <code>main</code> without the vignette PR froze for 1.1 to 2.3 seconds, and <code>main</code> from December 1 froze for 1.2. I don’t know what made it noticeable now.</p>
+	<p>The encounter spawned its four mobs inside the physics callback that fires when you cross into the room. Godot refuses collision shape changes while it’s still processing that physics step, and each spawn tried about a dozen of them. Each refusal logged an error with a full backtrace, on top of leftover debug prints in the mob code, one of which ran on every physics tick of a knockback. Writing all that to the console is what froze the game. With the output sent to a file instead, the same spike was 91 ms. Running from the editor is worse still, because the editor’s debugger collects every error too.</p>
+	<p>The fix spawns the mobs just after the physics step, so every collision change is accepted and nothing is logged. The debug prints are gone, and a new test fails if a print shows up again in the mob, lifecycle or component code. In the scripted cave encounter, the worst frame dropped from about 2,300 ms to between 118 and 157. I checked it in the editor myself, and the slowness was gone completely. Once it merged, 8 PRs were left open.</p>
+</main>
+
+<p class="post-footer"><a href="/blog/">← More posts</a></p>
+<script src="/js/lightbox.js"></script>
+</body>
+</html>

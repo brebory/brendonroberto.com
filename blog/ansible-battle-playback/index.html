@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watching a Fight · Brendon Roberto</title>
+<meta name="description" content="How Ansible's battles play back: 1x, 2x and FAST, music that never speeds up, an AUTO mode with hard limits on what it will do for you, and fights that pause when your phone does.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Brendon Roberto">
+<meta property="og:title" content="Watching a Fight">
+<meta property="og:description" content="How Ansible&#x27;s battles play back: 1x, 2x and FAST, music that never speeds up, an AUTO mode with hard limits on what it will do for you, and fights that pause when your phone does.">
+<meta property="og:url" content="https://brendonroberto.com/blog/ansible-battle-playback/">
+<meta property="og:image" content="https://brendonroberto.com/img/og/ansible-battle-playback.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brendonroberto.com/blog/ansible-battle-playback/">
+<link rel="alternate" type="application/rss+xml" title="Brendon Roberto’s blog" href="/blog/feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="preload" href="/fonts/gentium-book-basic/gentium-book-basic-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/open-sans/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/normalize.css">
+<link rel="stylesheet" href="/css/post.css">
+</head>
+<body>
+<header class="post-masthead">
+	<nav><a href="/">Brendon Roberto</a> / <a href="/blog/">Blog</a></nav>
+	<h1>Watching a fight</h1>
+	<p class="byline"><time datetime="2026-12-08">December 8, 2026</time></p>
+</header>
+
+<main class="post">
+	<p class="lede"><a href="/blog/ansible/">Ansible’s</a> battles are meant to look like a PlayStation-era RPG: camera cuts to close-ups, a snap to the shooter on a crit, hard cuts between two Drifters firing a Crossfire combo together. That’s great the first time and tiring the hundredth. A ticket I worked through with Gemini in Antigravity settled how fights play back, and how much the game will play them for you.</p>
+
+	<h2>1x, 2x and FAST</h2>
+	<p>One button cycles three speeds, and you can change it mid-animation. <b>1x</b> is the full show. <b>2x</b> keeps every cut but plays them faster, and shortens the hit-stop less than everything else, so hits still land with a crunch. <b>FAST</b> drops the cinematic cuts entirely and stays on the wide shot. Hits that hit several enemies at once land almost together instead of one after another, and back-to-back enemy turns lose their dead air. Enemy wind-ups and a Drifter going down still get their own beat at every speed.</p>
+	<p>Some things never speed up. The music plays at normal tempo whatever the speed, and sound effects never change pitch. While it’s your turn, the camera keeps drifting slowly between angles in real time, because you might be thinking. Speed is a setting on your device, not your account, so your phone and your desktop can play at different speeds.</p>
+	<p>Under the hood, combat runs on its own playback clock instead of slowing down the whole engine for hit-stop. That keeps the HUD, damage numbers and audio at normal speed, which slowing the whole engine would have slowed too.</p>
+
+	<h2>What AUTO won’t do</h2>
+	<p><b>AUTO</b> plays your turns from a fixed list: interrupt an enemy winding up a big attack if it can, guard against one it can’t, heal anyone under half health, then fall back to combos, skills and plain attacks. It shows which skill and target it picked for a moment before acting, so you can follow along.</p>
+	<p>The limits matter more than the list. AUTO never uses items from your Expedition supplies and never runs away. It always starts off when a battle begins. And it turns itself off the moment a Drifter goes down, because what happens next could be permanent, and that’s your call to make, not the game’s. It also stops if the connection drops.</p>
+
+	<h2>Phones</h2>
+	<p>Ansible runs on phones and in browsers, where the game can be put in the background at any moment. When that happens mid-fight, playback pauses with it, so you never come back to a Drifter downed while you weren’t looking. If the phone kills the app entirely, the game fetches the battle from the server and drops you straight into the current turn with a “Resumed” banner, rather than replaying what you missed.</p>
+</main>
+
+<p class="post-footer"><a href="/blog/">← More posts</a></p>
+<script src="/js/lightbox.js"></script>
+</body>
+</html>
