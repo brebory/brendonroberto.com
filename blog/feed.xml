@@ -6,13 +6,69 @@
     <atom:link href="https://brendonroberto.com/blog/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Game development deep dives, Fiber dev logs, art and experiments.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 09 Dec 2026 12:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 12:00:00 +0000</lastBuildDate>
+    <item>
+      <title>A puppet for Fiberkin</title>
+      <link>https://brendonroberto.com/blog/fiber-fiberkin-animation/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/fiber-fiberkin-animation/</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Fiber’s player character, now animated by hand on a cut-out rig in Aseprite, with an agent posing it and generated animation kept as reference only.</description>
+    </item>
+    <item>
+      <title>Model Y33-H4W</title>
+      <link>https://brendonroberto.com/blog/ansible-model-y33-h4w/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/ansible-model-y33-h4w/</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Ansible’s second character, a horned frontier robot, built and rigged by script in Blender. This time Gemini drove, and the guide from the Signal Mystic held up.</description>
+    </item>
+    <item>
+      <title>A home for Snackpack Games</title>
+      <link>https://brendonroberto.com/blog/snackpack-games-site/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/snackpack-games-site/</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 +0000</pubDate>
+      <description>The studio has a website, with screenshots gathered by agents running the games themselves and a low-poly sandwich logo built by script in Blender.</description>
+    </item>
+    <item>
+      <title>Faces that float</title>
+      <link>https://brendonroberto.com/blog/rubbley-faces/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/rubbley-faces/</guid>
+      <pubDate>Sun, 13 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Rubbley’s characters get faces and reactions: the design questions, the throwaway prototypes that settled the feel, and a hand-off that stopped twice for good reasons.</description>
+    </item>
+    <item>
+      <title>One factory, two runtimes</title>
+      <link>https://brendonroberto.com/blog/agent-factory-parity/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/agent-factory-parity/</guid>
+      <pubDate>Sun, 13 Dec 2026 12:00:00 +0000</pubDate>
+      <description>agent-factory now runs agents on Claude Code as well as Gemini, and is becoming one shared pipeline for all three games, aligned with the Open Factory Spec but not conforming to it.</description>
+    </item>
+    <item>
+      <title>Twenty-seven pull requests</title>
+      <link>https://brendonroberto.com/blog/fiber-pr-triage/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/fiber-pr-triage/</guid>
+      <pubDate>Sat, 12 Dec 2026 12:00:00 +0000</pubDate>
+      <description>A day getting Fiber’s open PRs under 10, cloth on the title screen, a vignette that darkened the HUD, blue boxes that were never level art, and a freeze that had been there all along.</description>
+    </item>
+    <item>
+      <title>A pipeline that builds itself</title>
+      <link>https://brendonroberto.com/blog/rubbley-pipeline-port/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/rubbley-pipeline-port/</guid>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 +0000</pubDate>
+      <description>More of Fiber’s agent pipeline moves to Rubbley: bootstrapping a pipeline that has to build itself, a deploy that failed one run in five, and line endings that broke a check on Windows.</description>
+    </item>
     <item>
       <title>Grit, Hustle and Moxie</title>
       <link>https://brendonroberto.com/blog/ansible-classes-and-stats/</link>
       <guid isPermaLink="true">https://brendonroberto.com/blog/ansible-classes-and-stats/</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 +0000</pubDate>
       <description>Designing Ansible’s five battle classes, the M.I.G.H.T. stat block, Drifter Origins, and the permanent traits and quirks every Drifter rolls on arrival.</description>
+    </item>
+    <item>
+      <title>Watching a fight</title>
+      <link>https://brendonroberto.com/blog/ansible-battle-playback/</link>
+      <guid isPermaLink="true">https://brendonroberto.com/blog/ansible-battle-playback/</guid>
+      <pubDate>Tue, 08 Dec 2026 12:00:00 +0000</pubDate>
+      <description>How Ansible’s battles play back at 1x, 2x and FAST, what AUTO will never do for you, and fights that pause when your phone does.</description>
     </item>
     <item>
       <title>Two bots for every game</title>

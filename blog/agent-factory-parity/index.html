@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Factory, Two Runtimes · Brendon Roberto</title>
+<meta name="description" content="agent-factory now runs scheduled agents on Claude Code as well as Gemini, and is becoming the one shared pipeline for Fiber, Rubbley and Ansible. A code review that pointed the way, a CI runner that wasn't testing anything, and why the shared setup is only aligned with the Open Factory Spec.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Brendon Roberto">
+<meta property="og:title" content="One Factory, Two Runtimes">
+<meta property="og:description" content="agent-factory now runs scheduled agents on Claude Code as well as Gemini, and is becoming the one shared pipeline for Fiber, Rubbley and Ansible. A code review that pointed the way, a CI runner that wasn&#x27;t testing anything, and why the shared setup is only aligned with the Open Factory Spec.">
+<meta property="og:url" content="https://brendonroberto.com/blog/agent-factory-parity/">
+<meta property="og:image" content="https://brendonroberto.com/img/og/agent-factory-parity.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brendonroberto.com/blog/agent-factory-parity/">
+<link rel="alternate" type="application/rss+xml" title="Brendon Roberto’s blog" href="/blog/feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="preload" href="/fonts/gentium-book-basic/gentium-book-basic-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/open-sans/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/normalize.css">
+<link rel="stylesheet" href="/css/post.css">
+</head>
+<body>
+<header class="post-masthead">
+	<nav><a href="/">Brendon Roberto</a> / <a href="/blog/">Blog</a></nav>
+	<h1>One factory, two runtimes</h1>
+	<p class="byline"><time datetime="2026-12-13">December 13, 2026</time></p>
+</header>
+
+<main class="post">
+	<p class="lede"><a href="/blog/agent-factory/">agent-factory</a> declares scheduled coding agents as YAML in the repo, and its first week ran them on Gemini. But Fiber’s nightly agents, the ones it was built to describe, run on Claude Code. This week agent-factory learned to run on both, and started turning into the one pipeline all three of my games share.</p>
+
+	<h2>A review that pointed the way</h2>
+	<p>A code review of the provider code flagged its abstractions as premature: interfaces with one implementation, and a wrapper that only passed calls through to the Gemini client. The usual fix is to delete the abstraction until a second backend exists. But a second backend already existed, in Fiber, running off Claude Code cloud sessions. So instead I asked what supporting it would take.</p>
+	<p>The answer explained the review. The interfaces returned Gemini’s own wire types, so no other provider could implement them. They weren’t too early so much as not really abstract. agent-factory now has Claude Code providers for both cloud scheduled tasks and the GitHub Action, and a <code>render</code> command that writes out each agent’s prompt files for the runtimes that read prompts from the repo.</p>
+
+	<h2>Parity</h2>
+	<p>I set up a milestone called <b>Claude Code and Gemini Parity</b>: anything agent-factory can do, it should do on both, with an example for every supported case. Before starting, I asked whether it needed a wayfinder map. It didn’t. Maps are for design questions that are still open, and here the design was already settled on <code>main</code>. Three issues covered the work:</p>
+	<ul>
+		<li><b>Rendering with drift detection.</b> <code>render --check</code> fails if the prompt files in the repo no longer match what agent-factory would write.</li>
+		<li><b><code>status</code> and <code>doctor</code> for Claude Code</b>, so you can see what’s deployed and check your setup the same way on either runtime.</li>
+		<li><b>Examples and integration tests</b> for every feature of the YAML format, run against mock backends in CI.</li>
+	</ul>
+	<p>There’s also a <b>hybrid</b> example now, with some agents on Claude Code’s cloud and others on the Gemini API, and the README no longer reads as if Gemini were the only option. Along the way the test suite gained property tests and fuzz targets, with no new dependencies.</p>
+	<p>One CI change I liked: the test matrix ran on Ubuntu, Windows and macOS, and macOS kept holding merges up for 15 minutes waiting for a runner. When I asked what we were even testing there, the answer was nothing. agent-factory is plain Go with no macOS-specific code, and the differences that matter, path separators, line endings and read-only git objects, are already covered on Windows. So macOS is gone.</p>
+
+	<h2>One template for three games</h2>
+	<p>The bigger goal is the one I mentioned when <a href="/blog/rubbley-agent-workflow/">porting Fiber’s workflow to Rubbley</a>: one shared setup instead of copies drifting apart. Ansible has its own agent factory now too, so the map covers all three games, and a research ticket inventoried every difference between their copies.</p>
+	<p>Another research ticket looked at Warp’s <a href="https://github.com/warpdotdev/open-factory-spec">Open Factory Spec</a>, which defines a standard layout for a software factory. I’d hoped agent-factory could simply conform to it. It can’t, at least not usefully. Version 0.1 describes a runtime run by a “Foreman” agent, with humans doing every merge, and it’s missing about ten features our pipeline relies on. Full conformance would mean a placeholder Foreman in every repo, with all our guardrails tucked into extensions no other tool reads. None of Warp’s own examples conform either. So the decision is to be <b>OFS-aligned</b>: use its file formats for skills, scorers and repo layout, without claiming to conform to the whole spec.</p>
+	<p>Most of the work so far has been words. A glossary now separates <b>central artifacts</b>, pipeline logic that runs only in GitHub Actions and that each game calls at a pinned version, from <b>rendered artifacts</b>, files checked into a game because an agent needs to read them in a local checkout, and from <b>repo-owned</b> files that belong to one game and plug in through declared hooks. A <b>routine</b> is an agent that runs on a schedule, and a <b>pipeline stage</b> is a workflow with no model in it, like auto-merge or metrics. Agents take words literally. OFS uses “triage” for sorting incoming issues, while our pipeline uses it for deciding whether a PR may merge on its own, so ours is always “PR triage”. How updates reach each game and how drift gets caught are the questions being worked through now.</p>
+</main>
+
+<p class="post-footer"><a href="/blog/">← More posts</a></p>
+<script src="/js/lightbox.js"></script>
+</body>
+</html>

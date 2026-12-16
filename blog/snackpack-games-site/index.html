@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Home for Snackpack Games · Brendon Roberto</title>
+<meta name="description" content="Snackpack Games has a website now, at snackpack.games, with all four games on it. How the screenshots were gathered by agents running the games themselves, and a low-poly sandwich logo built by script in Blender.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Brendon Roberto">
+<meta property="og:title" content="A Home for Snackpack Games">
+<meta property="og:description" content="Snackpack Games has a website now, at snackpack.games, with all four games on it. How the screenshots were gathered by agents running the games themselves, and a low-poly sandwich logo built by script in Blender.">
+<meta property="og:url" content="https://brendonroberto.com/blog/snackpack-games-site/">
+<meta property="og:image" content="https://brendonroberto.com/img/og/snackpack-games-site.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brendonroberto.com/blog/snackpack-games-site/">
+<link rel="alternate" type="application/rss+xml" title="Brendon Roberto’s blog" href="/blog/feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="preload" href="/fonts/gentium-book-basic/gentium-book-basic-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/open-sans/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/normalize.css">
+<link rel="stylesheet" href="/css/post.css">
+<style>
+/* Layout Rules */
+.post blockquote { margin: 1.25em 0; padding: 0.8em 1.1em; }
+.post figure.square video { max-width: 480px; }
+
+/* Appearance Rules */
+.post blockquote { background: var(--panel); border-left: 3px solid var(--accent); }
+</style>
+</head>
+<body>
+<header class="post-masthead">
+	<nav><a href="/">Brendon Roberto</a> / <a href="/blog/">Blog</a></nav>
+	<h1>A home for Snackpack Games</h1>
+	<p class="byline"><time datetime="2026-12-14">December 14, 2026</time></p>
+</header>
+
+<main class="post">
+	<p class="lede">Snackpack Games, the studio behind <a href="/blog/fiber/">Fiber</a>, <a href="/blog/rubbley-physics/">Rubbley</a> and <a href="/blog/ansible/">Ansible</a>, has a website now: <a href="https://snackpack.games">snackpack.games</a>. Someone else is sitting on snackpackgames.com, so the <code>.games</code> domain is home for now. This week the site got a page for every game, filled with real screenshots and footage, and a new logo.</p>
+
+	<h2>Screenshots, taken by agents</h2>
+	<p>I asked Gemini in Antigravity to put assets and screenshots from each game on its homepage card and its full page, and to add a fourth game, The Cosmic Parade. It cloned each game’s repo and started one curator agent per game to go through the art, concept sheets, playtest captures and my folder of gameplay recordings, then cut short clips and picked stills.</p>
+	<p>The Cosmic Parade had no screenshots anywhere, so its curator made some. It ran the game in Godot with a script that set up the game state before each shot, then captured the realm, the tiles and the ship. I wanted to know what those shots actually show, so I asked Claude Code to read Gemini’s session logs and the game’s docs and explain each one to me. Having one agent audit another’s work from its logs turned out to be a good way to understand what was done.</p>
+	<figure>
+		<a href="img/cosmic-parade-tiles.webp"><img src="img/cosmic-parade-tiles.webp" width="1600" height="901" loading="lazy" alt="A close-up of chunky pixel-mosaic ceramic tiles with glaze dripping down bare clay sides and glowing rule glyphs, one indigo tile lifting mid-flip under an iridescent sheen"></a>
+		<figcaption>One of the Cosmic Parade shots captured by running the game</figcaption>
+	</figure>
+	<p>Rubbley’s page goes a step further: its Play button runs the same web build I playtest, embedded on the site.</p>
+
+	<h2>The words</h2>
+	<p>The copy is mine. The tagline is <b>“Hungry for good games? So are we.”</b> And the about section says where this all comes from:</p>
+	<blockquote><p>We’ve been inventing and designing games since childhood. From cutting up index cards to create our own TCGs and board games, to programming platformers on TI-80 series calculators in the back of math class, making games is our calling.</p></blockquote>
+	<p>The old Ansible blurb still called it a deckbuilder. Ansible hasn’t been a deckbuilder for a while, so it now says what it is: turn-based, sci-fi RPG combat across the void.</p>
+
+	<h2>A sandwich, by script</h2>
+	<p>A snack pack needs a snack, so the logo is a low-poly sandwich with an olive on a toothpick. I wrote a Blender script for it with help from a Gemini chat, then had Gemini in Antigravity build it in my open Blender and fix it up. The lettuce started as two small triangles poking out the front, and it needed to span the whole slice like the other fillings. A few bevelled faces on the bread came out as the top of the slice instead of crust. I fixed those by hand, and the cause was a threshold: the script treated any face pointing up by more than 0.7 as the top of the slice, and a 45° bevel points up by 0.7071.</p>
+	<figure class="square">
+		<video controls muted playsinline preload="none" poster="video/sammie.jpg" width="720" height="720" src="video/sammie.mp4"></video>
+		<figcaption>The logo animation. On the site it plays with sound effects.</figcaption>
+	</figure>
+	<p>Blender turned out to cover the whole job. Renders for the profile picture and icons came out of Cycles, and the intro animation’s sound effects were added in Blender’s own video sequencer, so no other software was needed. The favicons came from the same renders.</p>
+
+	<h2>Hosting</h2>
+	<p>The site is built with Astro and hosted on Cloudflare Pages, like this one. I wanted to preview the first pull request before the Pages GitHub App was installed on the Snackpack Games org, so a temporary GitHub Actions workflow deployed previews until it was. One more PR fixed the mobile layout, which overflowed sideways and squeezed the header.</p>
+</main>
+
+<p class="post-footer"><a href="/blog/">← More posts</a></p>
+<script src="/js/lightbox.js"></script>
+</body>
+</html>

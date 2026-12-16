@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Puppet for Fiberkin · Brendon Roberto</title>
+<meta name="description" content="Fiber's player character is now animated by hand on a cut-out rig in Aseprite, with an agent posing it through an MCP server and generated animation kept as reference only. Picking the server, doubling the character's size, and reworking the attack until the motion matched.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Brendon Roberto">
+<meta property="og:title" content="A Puppet for Fiberkin">
+<meta property="og:description" content="Fiber&#x27;s player character is now animated by hand on a cut-out rig in Aseprite, with an agent posing it through an MCP server and generated animation kept as reference only. Picking the server, doubling the character&#x27;s size, and reworking the attack until the motion matched.">
+<meta property="og:url" content="https://brendonroberto.com/blog/fiber-fiberkin-animation/">
+<meta property="og:image" content="https://brendonroberto.com/img/og/fiber-fiberkin-animation.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://brendonroberto.com/blog/fiber-fiberkin-animation/">
+<link rel="alternate" type="application/rss+xml" title="Brendon Roberto’s blog" href="/blog/feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="preload" href="/fonts/gentium-book-basic/gentium-book-basic-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/open-sans/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/normalize.css">
+<link rel="stylesheet" href="/css/post.css">
+</head>
+<body>
+<header class="post-masthead">
+	<nav><a href="/">Brendon Roberto</a> / <a href="/blog/">Blog</a></nav>
+	<h1>A puppet for Fiberkin</h1>
+	<p class="byline"><time datetime="2026-12-14">December 14, 2026</time></p>
+</header>
+
+<main class="post">
+	<p class="lede">In October I built <a href="/blog/fiber-sprite-pipeline/">a pipeline that generates Fiber’s sprites</a>, animations included. The stills hold up. The animations don’t: from frame to frame the stitches wander, the patches change shape and the face slides around. This week Fiberkin, the player character, moved to hand animation on a cut-out rig in Aseprite. An agent does most of the posing through an MCP server, and the generator only supplies motion to copy.</p>
+
+	<h2>Picking a server</h2>
+	<p>I looked at two Aseprite MCP servers, <a href="https://github.com/diivi/aseprite-mcp">diivi/aseprite-mcp</a> and <a href="https://github.com/sloplink/aseprite-mcp">sloplink/aseprite-mcp</a>. The agent recommended sloplink, because it’s the only one of the two that edits the sprite you have open in Aseprite, so you could watch and paint alongside it. diivi works on files on disk. I went with diivi anyway. It has far more users and fixes bugs quickly, and I didn’t want a core part of the art pipeline to depend on a project without an active maintainer. Working on files turned out not to matter much, because the rig scripts work on files anyway.</p>
+
+	<h2>A cut-out puppet</h2>
+	<p>The rig is Fiberkin’s base sprite split into part layers: a big hooded head, a small torso, two legs, two sleeves with pale ball hands, and two cape pieces. Each animation is a small JSON spec that builds frames from the rig. It shifts parts by whole pixels, redraws each arm bent around a shoulder fixed to the torso, fills the gap between the cape and the body with lining colour, and patches any hole left in the figure. Running a spec again rebuilds exactly the same frames, so tweaking a pose means changing a number and re-running it.</p>
+	<p>After every pass a check runs on each frame. It looks for transparent holes inside the figure, for any pixel that isn’t in the palette, and for feet that aren’t on the ground row. The palette check matters because each of Fiberkin’s colour variants is an exact colour swap of the base sheet, so a single stray colour would show up in all five.</p>
+	<figure>
+		<a href="img/first-five.webp"><img src="img/first-five.webp" width="1600" height="980" loading="lazy" alt="A sheet of pixel-art frames of a small character in a big patchwork hood and cape, in five rows labelled idle, walk, run, attack and jump. The run row leans forward with the cape trailing, the attack row extends a pale ball fist, and the jump row crouches and then rises with one arm raised"></a>
+		<figcaption>The first five animations, posed from the rig</figcaption>
+	</figure>
+	<p>The jump took the most rounds. The first version had the arms flailing through a lot of in-between frames, and I didn’t like it. I wanted it closer to just a start frame and an end frame, and it ended up as three drawings, crouch, push-off and leap, each held for two frames. The crouch still went by too fast to register, and both arms were too long, the back one especially, which made the perspective look wrong. What I took away from it, and what’s now in the docs: two or three strong poses with holds read better in a platformer than a lot of in-betweens, and the movement has to start on the frame you press the button.</p>
+
+	<h2>Twice the size</h2>
+	<p>Once the new frames were in the game, I recorded some footage and Fiberkin looked about half the size I expected. The sprite also had an offset to keep it from floating above the floor. Rather than keep the offset, I asked for the art itself to be shifted so the feet sit on the bottom of the cell. The art is now exported at twice the scale, and the player’s collision changed from a circle to a capsule that fits the new body.</p>
+	<figure>
+		<a href="img/size-before-after.webp"><img src="img/size-before-after.webp" width="1152" height="1296" loading="lazy" alt="Two game screenshots stacked. The top one shows a tiny pink character mid-air above floating grass platforms. The bottom one shows the hooded character much larger, standing on the floor of a dark cave with a soft light around it and enemy silhouettes on the ledges above"></a>
+		<figcaption>Before and after: the old sprite on top, the new one at twice the size below</figcaption>
+	</figure>
+	<p>That change failed CI, but not because of a test. Fiber’s test run counts the objects still alive when Godot shuts down, and the bigger sprite sheets pushed the count over its limit. The tests did free their players. What survived was the player scene itself: a script held it in a constant, and Godot keeps scripts loaded until after it prints the leak report. Only certain tests running together loaded that script, which is why no single test reproduced it. It took a bisection across the map tests to find. The scene now loads the first time a player spawns, and the limit went back to where it was instead of being raised.</p>
+
+	<h2>An attack worth copying</h2>
+	<p>For the attack I generated a reference animation of a punch I liked, but I only wanted its motion. The warping stitches and details had to go. Getting there took a few rounds of notes:</p>
+	<ul>
+		<li><b>The punching arm grew to double its length.</b> The attack had its own arm override, and it stretched the arm from 4.5 + 4.5 pixels to 10 + 11. Limbs now keep the same length in every animation and only bend.</li>
+		<li><b>The cape covered the fist.</b> I suggested splitting the arm into two layers. Now the upper arm stays under the cape, and the forearm and hand are drawn above it.</li>
+		<li><b>The front leg came loose from the body</b> mid-lunge, so it had to stay attached.</li>
+		<li><b>The cape didn’t move at all.</b> It now shears a little more each frame, so it trails and flutters behind the punch.</li>
+	</ul>
+	<figure>
+		<a href="img/attack-compare.gif"><img class="pixel" src="img/attack-compare.gif" width="980" height="580" loading="lazy" alt="Two hooded pixel-art characters side by side throwing a punch. On the left, the generated reference, whose stitches and patches shift from frame to frame. On the right, Fiberkin from the rig, following the same lunge with the drawing unchanged"></a>
+		<figcaption>The generated reference on the left, the rigged attack on the right</figcaption>
+	</figure>
+	<p>That version is merged as the new attack, a lunging jab.</p>
+
+	<h2>The rest of the moveset</h2>
+	<p>Fiberkin was still missing seven animations: attacking up and down, cast, slam, slide, wall slide and deflecting. Most of them already had generated reference runs. They’re all posed now, along with a reworked fall. My notes on that batch were mostly about bodies holding together. A back leg seemed to end abruptly in front of the torso, and on the wall slide the far foot had to bend back to touch the wall too. The slide lost its back leg completely. The slam left a gap between the cloak and Fiberkin’s back, and the cape kept overlapping arms that should be in front of it. That batch is on a branch, not merged yet.</p>
+	<figure>
+		<a href="img/new-animations.gif"><img class="pixel" src="img/new-animations.gif" width="540" height="560" loading="lazy" alt="Six small animated pixel-art panels of the hooded character, labelled falling, wall slide, slide, slam, deflecting and cast"></a>
+		<figcaption>Six of the new animations, after my round of fixes</figcaption>
+	</figure>
+
+	<h2>Writing it down</h2>
+	<p>I wanted this to work for anyone with ComfyUI installed, not just on my machine. So the scripts moved out of the agent’s scratch folder and into the repo, with a guide that has no machine-specific paths. Everything runs from the command line or through the MCP server, and the two give identical results. To check the scripts, the agent rebuilt seven animations from their specs on copies of the files and compared them with the committed art, and found zero pixels of difference. The next character to animate should be able to start from the guide alone.</p>
+</main>
+
+<p class="post-footer"><a href="/blog/">← More posts</a></p>
+<script src="/js/lightbox.js"></script>
+</body>
+</html>
