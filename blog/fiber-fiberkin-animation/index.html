@@ -68,11 +68,30 @@
 	<p>That version is merged as the new attack, a lunging jab.</p>
 
 	<h2>The rest of the moveset</h2>
-	<p>Fiberkin was still missing seven animations: attacking up and down, cast, slam, slide, wall slide and deflecting. Most of them already had generated reference runs. They’re all posed now, along with a reworked fall. My notes on that batch were mostly about bodies holding together. A back leg seemed to end abruptly in front of the torso, and on the wall slide the far foot had to bend back to touch the wall too. The slide lost its back leg completely. The slam left a gap between the cloak and Fiberkin’s back, and the cape kept overlapping arms that should be in front of it. That batch is on a branch, not merged yet.</p>
+	<p>Fiberkin was still missing seven animations: attacking up and down, cast, slam, slide, wall slide and deflecting. Most of them already had generated reference runs. They’re all posed now, along with a reworked fall. My notes on that batch were mostly about bodies holding together. A back leg seemed to end abruptly in front of the torso, and on the wall slide the far foot had to bend back to touch the wall too. The slide lost its back leg completely. The slam left a gap between the cloak and Fiberkin’s back, and the cape kept overlapping arms that should be in front of it.</p>
+	<p>The same pull request added a few things the game didn’t have before. Fiberkin now walks by default and sprints while you hold dash, so there’s a walk cycle as well as the run. Pressing down on solid ground ducks instead of playing the drop. The idle got longer, with a light sway and a blink every few seconds, and the eyes squeeze shut on the strike frames of the attacks. The rig also learned to bend the back of the hood on its own layer, so the hood trails in the wind during the run, dash, slide, fall and slam without the face moving. That’s sixteen animations in all. The pull request is still open while I review it.</p>
 	<figure>
-		<a href="img/new-animations.gif"><img class="pixel" src="img/new-animations.gif" width="540" height="560" loading="lazy" alt="Six small animated pixel-art panels of the hooded character, labelled falling, wall slide, slide, slam, deflecting and cast"></a>
-		<figcaption>Six of the new animations, after my round of fixes</figcaption>
+		<a href="img/all-sixteen.gif"><img class="pixel" src="img/all-sixteen.gif" width="512" height="592" loading="lazy" alt="A grid of sixteen small animated pixel-art panels of the pink hooded character, labelled idle, walking, running, dash, jumping, falling, drop, duck, slide, wall slide, slam, attack, attack up, attack down, cast and deflecting"></a>
+		<figcaption>All sixteen animations, posed from the rig</figcaption>
 	</figure>
+	<p>Each colour variant is an exact colour swap of the base sheets, so all sixteen animations come in all five colours without any extra posing.</p>
+	<figure>
+		<a href="img/colour-variants.gif"><img class="pixel" src="img/colour-variants.gif" width="640" height="148" loading="lazy" alt="Five copies of the hooded character walking side by side, in pink, beige, green, purple and yellow"></a>
+		<figcaption>The walk cycle in all five colours</figcaption>
+	</figure>
+
+	<h2>Trying a 3D model</h2>
+	<p>The rig moves flat cut-out parts of one drawing, so the hood can’t turn or fold and the silhouette never changes. <a href="/blog/ansible/">Ansible</a> builds its characters as 3D models rendered down to pixel art, so I had an agent try the same thing for Fiberkin as a throwaway prototype. It modelled Fiberkin in Blender with bone chains for the hood and cape, posed all sixteen animations, and rendered each frame at four times the size. A script then turns every block of 4×4 pixels into one pixel of the most common part, maps the lighting onto Fiberkin’s palette, and adds the outline, eyes and stitched mouth in 2D. The output is an ordinary sprite sheet in the game’s layout, so the colour variants still come for free.</p>
+	<p>The motion is better. The hood and cape trail the body a beat late and bend as they go, which the 2D rig can only fake by shifting columns of pixels, and the shading follows the shape in every pose. A new animation is a short pose function instead of a new drawing, and the whole set renders in about fifteen seconds. What it loses is everything hand-drawn: the patchwork seams and stitches, the sharp front of the hood and the expressive face. The first hood was a sphere with a cone stuck on it and read as a ball with a nub, so it was rebuilt as a lofted cone that matches the drawing more closely.</p>
+	<figure>
+		<a href="img/run-3d-compare.gif"><img class="pixel" src="img/run-3d-compare.gif" width="512" height="276" loading="lazy" alt="Two beige hooded characters running side by side. On the left, the hand-posed version with patchwork seams and a stiff hood. On the right, the 3D-rendered version, smoother and without seams, with its hood and cape swinging behind it"></a>
+		<figcaption>The run cycle, hand-posed on the left and rendered from the 3D model on the right</figcaption>
+	</figure>
+	<figure>
+		<a href="img/3d-all-sixteen.gif"><img class="pixel" src="img/3d-all-sixteen.gif" width="512" height="592" loading="lazy" alt="A grid of sixteen small animated pixel-art panels of a beige hooded character rendered from a 3D model, labelled idle through deflecting, with the hood and cape swinging in most of them"></a>
+		<figcaption>All sixteen animations rendered from the 3D model</figcaption>
+	</figure>
+	<p>Neither version has won yet. If the 3D one continues, the next steps are painting the seams and stitches onto the model as a small texture and letting a hand cleanup pass in Aseprite have the final word, so the model supplies the motion and the drawing still decides how it looks.</p>
 
 	<h2>Writing it down</h2>
 	<p>I wanted this to work for anyone with ComfyUI installed, not just on my machine. So the scripts moved out of the agent’s scratch folder and into the repo, with a guide that has no machine-specific paths. Everything runs from the command line or through the MCP server, and the two give identical results. To check the scripts, the agent rebuilt seven animations from their specs on copies of the files and compared them with the committed art, and found zero pixels of difference. The next character to animate should be able to start from the guide alone.</p>
